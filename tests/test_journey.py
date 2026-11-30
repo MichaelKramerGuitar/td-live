@@ -116,3 +116,15 @@ def test_beatrice_and_gestural_function():
     assert j.gestural(h.chord('Db7'), h.chord('Cmaj7')) == ('subV', False)
     line = [h.chord(x) for x in ('D-7', 'C-7', 'Bb-7', 'A-7')]
     assert j.gestural(line[1], line[2], line[0])[0] == 'line'
+
+
+def test_solar_spells_in_c_minor():
+    import chartlib as cl
+    import formclock as fc
+    s = fc.Song(cl.load_chart(os.path.join(cl.ROOT, 'charts', 'solar.yaml')), key='C')
+    assert cl.check_chart(s.chart) == []
+    syms = [e[2].symbol for e in s.events]
+    assert syms == ['C-maj7', 'C-maj7', 'G-7', 'C7', 'Fmaj7', 'Fmaj7', 'F-7', 'Bb7', 'Ebmaj7', 'Eb-7', 'Ab7',
+                    'Dbmaj7', 'Dø7', 'G7']
+    plan = j.journey_plan(s)
+    assert [p['local'] for p in plan[4:6]] == ['F', 'F'] and plan[8]['local'] == 'Eb' and plan[11]['local'] == 'Db'

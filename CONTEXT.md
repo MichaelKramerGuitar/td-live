@@ -229,3 +229,6 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   HAWKING RADIATION, BLACK HOLE SIZE), shown only when Texture = Fluid and Medium = Harmony (`SHOW_IF` in
   build_live.py); each button steps through levels (`buttons.MEDIUM_LEVELS`). The panel gains a row (867 px).
   Release live-06 "The Medium" (docs/releases/live-06-the-medium.md).
+- **2026-11-30 — session 7d.** Solar (Miles Davis) chart: standard changes, key-free, home C minor; analysis is
+  Claude's first reading (ii-V's down by whole steps F, Eb, Db; minor ii-V home), melody nodes to come from
+  Michael. Quality `-maj7` (melodic minor). TDlive.toe saved by Michael after the Medium row; release live-06.

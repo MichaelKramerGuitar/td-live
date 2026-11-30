@@ -22,6 +22,8 @@ Out of Michael's playing notes on live-05: the harmony nodes as black holes movi
 - **Window:** a MEDIUM button next to TEXTURE, and a Medium row (THICKNESS, PRESSURE, AIR POCKETS, SWIRL, HAWKING
   RADIATION, BLACK HOLE SIZE) that appears with Fluid + Harmony. Each button steps through levels (Off, Low,
   Normal, High, Max; the hole: Small to Huge). SHOW now reads Stars / Abstract.
+- **Solar** (Miles Davis): the standard 12-bar changes in C minor, with a first harmonic reading (three ii-V's
+  falling by whole steps, F -> Eb -> Db, then a minor ii-V home). New chord quality: minor-major 7 (C-maj7).
 - **Sturdier fluid:** guards so an invalid number can never black out the simulation (found and fixed the same
   day: an undefined power of a negative number inside the horizon).
 

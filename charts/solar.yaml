@@ -1,0 +1,60 @@
+# Solar - Miles Davis (1954). The standard changes (Real Book), stored key-free; home C minor. Melodic nodes and
+# Michael's hearing to come. Form: 12 bars. Tonal centres fall by whole steps: C minor -> F -> Eb -> Db -> home.
+schema: tdlive-chart/0.2
+id: solar
+title: Solar
+composer: Miles Davis
+status: playable
+changes_notation: roman
+default_key: C
+tempo: { bpm: 180 }
+
+rhythm:
+  meter: { beats: 4, unit: 4 }
+  accents: [2, 4]
+  feel: swing
+
+pitch:
+  melodic_nodes: []
+  harmonies: []
+
+form:
+  sections:
+    - { name: A, shape: 12 }
+  order: [A]
+
+changes:
+  A:
+    - [[i-maj7, 4]]                    # C-maj7
+    - [[i-maj7, 4]]                    # C-maj7
+    - [[v-7, 4]]                       # G-7
+    - [[I7, 4]]                        # C7
+    - [[IVmaj7, 4]]                    # Fmaj7
+    - [[IVmaj7, 4]]                    # Fmaj7
+    - [[iv-7, 4]]                      # F-7
+    - [[bVII7, 4]]                     # Bb7
+    - [[bIIImaj7, 4]]                  # Ebmaj7
+    - [[biii-7, 2], [bVI7, 2]]         # Eb-7 Ab7
+    - [[bIImaj7, 4]]                   # Dbmaj7
+    - [[iiø7, 2], [V7, 2]]             # Dø7 G7
+
+analysis:                              # Claude's first reading, for Michael to correct
+  home: i
+  notes:
+    - "Three ii-V's, each landing a whole step lower: G-7 C7 -> F, F-7 Bb7 -> Eb, Eb-7 Ab7 -> Db; then a minor
+      ii-V (Dø7 G7) takes Db home to C minor."
+    - "Dbmaj7 -> Dø7: up a half step into the turnaround (bII sitting where the subV of home would be, one bar
+      early)."
+  A:
+    - [i]
+    - [i]
+    - [ii/IV]
+    - [V/IV]
+    - [I/IV]
+    - [I/IV]
+    - [ii/bIII]
+    - [V/bIII]
+    - [I/bIII]
+    - [ii/bII, V/bII]
+    - ["I/bII (then up a half step into the turnaround)"]
+    - [ii, V]

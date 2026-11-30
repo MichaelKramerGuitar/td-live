@@ -105,9 +105,10 @@ QUALITIES = {
     'maj13': (['1', '3', '7', '9', '13'], 'ionian'),
     '7b9':  (['1', '3', '5', 'b7', 'b9'], 'half_whole'),
     'maj7#11': (['1', '3', '5', '7', '#11'], 'lydian'),
+    '-maj7': (['1', 'b3', '5', '7'], 'melodic_minor'),
 }
 ALIASES = {'m7': '-7', 'min7': '-7', 'm6': '-6', 'm': '-', 'dim7': 'o7', 'm7b5': 'ø7', 'h7': 'ø7',
-           'M7': 'maj7', 'Δ7': 'maj7', 'Δ': 'maj7', 'alt': '7alt', '-7b5': 'ø7', 'dim': 'o7'}
+           'M7': 'maj7', 'Δ7': 'maj7', 'Δ': 'maj7', 'alt': '7alt', '-7b5': 'ø7', 'dim': 'o7', 'm(maj7)': '-maj7', '-(maj7)': '-maj7', 'mMaj7': '-maj7', '-Δ7': '-maj7'}
 
 SCALES = {   # intervals from the chord root, in order
     'ionian':        ['1', '2', '3', '4', '5', '6', '7'],
