@@ -4,6 +4,25 @@ def L():
     return op.Show.op('logic').module
 
 
+# Harmony Galaxy › Medium (Image 2): each button steps through a few levels of one setting.
+_STD = [(0.0, 'Off'), (0.5, 'Low'), (1.0, 'Normal'), (2.0, 'High'), (3.0, 'Max')]
+MEDIUM_LEVELS = {
+    'btn_mthick': ('Thickness', _STD), 'btn_mpress': ('Pressure', _STD), 'btn_mair': ('Air', _STD),
+    'btn_mswirl': ('Tensionswirl', _STD), 'btn_mhawk': ('Hawking', _STD),
+    'btn_mhole': ('Horizon', [(0.03, 'Small'), (0.045, 'Normal'), (0.065, 'Large'), (0.09, 'Huge')]),
+}
+
+
+def _level(name):
+    par, levels = MEDIUM_LEVELS[name]
+    v = getattr(op.Visuals.op('galaxy').par, par).eval()
+    return min(range(len(levels)), key=lambda i: abs(levels[i][0] - v))
+
+
+def medium_label(name):
+    return MEDIUM_LEVELS[name][1][_level(name)][1]
+
+
 def onOffToOn(panelValue):
     name = panelValue.owner.name
     S = op.Show
@@ -68,6 +87,9 @@ def onOffToOn(panelValue):
                'btn_gmedium': G.par.Medium}[name]
         names = list(par.menuNames)
         par.val = names[(names.index(par.eval()) + 1) % len(names)]
+    elif name in MEDIUM_LEVELS:
+        par, levels = MEDIUM_LEVELS[name]
+        getattr(op.Visuals.op('galaxy').par, par).val = levels[(_level(name) + 1) % len(levels)][0]
     elif name == 'btn_gprot':
         G = op.Visuals.op('galaxy')
         G.par.Protagonist = 'comet' if G.par.Protagonist == 'whisp' else 'whisp'

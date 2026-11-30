@@ -476,8 +476,10 @@ CAP = {'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo'
        'btn_clickevery': 'EVERY', 'btn_ncaption': 'CAPTION', 'btn_nmap': 'HARMONIC MAP', 'btn_nnames': 'NOTE NAMES',
        'btn_ndo': 'HARMONY CIRCLES', 'btn_nphrasing': 'PHRASING', 'btn_gview': 'CAMERA', 'btn_gprot': 'TRAVELLER', 'btn_ggrid': 'GRID',
        'btn_gtether': 'TETHER', 'btn_gnames': 'NAMES', 'btn_gcaption': 'CAPTION', 'btn_gtex': 'TEXTURE', 'btn_gmedium': 'MEDIUM',
-       'btn_gpstyle': 'PARTICLES', 'btn_gaview': 'SHOW'}
-GROW = {'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
+       'btn_gpstyle': 'PARTICLES', 'btn_gaview': 'SHOW',
+       'btn_mthick': 'THICKNESS', 'btn_mpress': 'PRESSURE', 'btn_mair': 'AIR POCKETS', 'btn_mswirl': 'SWIRL',
+       'btn_mhawk': 'HAWKING RADIATION', 'btn_mhole': 'BLACK HOLE SIZE'}
+GROW = {'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
         'btn_nnames', 'btn_ndo', 'btn_nphrasing'}
 ROWS = [   # groups of buttons per row
     [['btn_chart', 'btn_key', 'btn_tempo_down', 'btn_tempo', 'btn_tempo_up', 'btn_meter'], ['btn_rehearse', 'btn_record']],
@@ -488,7 +490,12 @@ ROWS = [   # groups of buttons per row
         'galaxy': [['btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview'],
                    ['btn_gview', 'btn_gprot', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption']],
     },
+    {   # a second mode row (Harmony Galaxy: the Medium's settings, shown when Texture = Fluid and Medium = Harmony)
+        'galaxy': [['btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole']],
+    },
 ]
+SHOW_IF = {b: "op.Visuals.op('galaxy').par.Texture == 'fluid' and op.Visuals.op('galaxy').par.Medium == 'harmony'"
+           for b in ('btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole')}
 MODE_ONLY = {}
 for _row in ROWS:
     if isinstance(_row, dict):
@@ -511,6 +518,8 @@ WIDEST = {   # the widest text each button can show (sets its width)
     'btn_ndo': ['Fixed do', 'Movable do'],
     'btn_gview': ['Body cam', 'Follow', 'Above'], 'btn_gprot': ['Whisp', 'Comet'],
     'btn_gtex': ['Attractor', 'Lines', 'Fluid'], 'btn_gmedium': ['Harmony', 'Off'], 'btn_gpstyle': ['Points', 'Trails', 'Both'], 'btn_gaview': ['Stars', 'Abstract'], 'btn_ggrid': ['On', 'Off'], 'btn_gtether': ['On', 'Off'],
+    'btn_mthick': ['Normal'], 'btn_mpress': ['Normal'], 'btn_mair': ['Normal'], 'btn_mswirl': ['Normal'],
+    'btn_mhawk': ['Normal'], 'btn_mhole': ['Normal'],
     'btn_gnames': ['On', 'Off'], 'btn_gcaption': ['On', 'Off'], 'btn_nphrasing': ['8+2 \u00b7 4', 'Alternate', 'as written'],
 }
 CTRL_H = PAD * 2 + len(ROWS) * (CAP_H + BTN_H) + (len(ROWS) - 1) * ROW_GAP
@@ -672,7 +681,7 @@ for r, groups in JOBS:
                 t.par.fontcolorg.expr = t.par.fontcolorb.expr = "0.93 if (%s) else 0.45" % ACTIVE[bn][0]
             b.par.top = t.path
             if bn in MODE_ONLY:
-                b.par.display.expr = "op.Show.par.Mode == %r" % MODE_ONLY[bn]
+                b.par.display.expr = "op.Show.par.Mode == %r" % MODE_ONLY[bn] + (' and (%s)' % SHOW_IF[bn] if bn in SHOW_IF else '')
             if bn in CAP:
                 c = pn.create(containerCOMP, 'cap_' + bn[4:])
                 c.nodeX, c.nodeY = 130 * len(BUTTONS), -350
@@ -687,7 +696,7 @@ for r, groups in JOBS:
                 ct_.par.text = CAP[bn]
                 c.par.top = ct_.path
                 if bn in MODE_ONLY:
-                    c.par.display.expr = "op.Show.par.Mode == %r" % MODE_ONLY[bn]
+                    c.par.display.expr = "op.Show.par.Mode == %r" % MODE_ONLY[bn] + (' and (%s)' % SHOW_IF[bn] if bn in SHOW_IF else '')
             BUTTONS.append((bn, bn))
             x += w
 LABELS = {
@@ -719,6 +728,12 @@ LABELS = {
     'btn_gview': "{'bodycam': 'Body cam', 'follow': 'Follow', 'overview': 'Above'}.get(op.Visuals.op('galaxy').par.View.eval(), '?')",
     'btn_gtex': "op.Visuals.op('galaxy').par.Texture.eval().capitalize()",
     'btn_gmedium': "op.Visuals.op('galaxy').par.Medium.eval().capitalize()",
+    'btn_mthick': "op.Show.op('buttons').module.medium_label('btn_mthick')",
+    'btn_mpress': "op.Show.op('buttons').module.medium_label('btn_mpress')",
+    'btn_mair': "op.Show.op('buttons').module.medium_label('btn_mair')",
+    'btn_mswirl': "op.Show.op('buttons').module.medium_label('btn_mswirl')",
+    'btn_mhawk': "op.Show.op('buttons').module.medium_label('btn_mhawk')",
+    'btn_mhole': "op.Show.op('buttons').module.medium_label('btn_mhole')",
     'btn_gpstyle': "op.Visuals.op('galaxy').par.Particlestyle.eval().capitalize()",
     'btn_gaview': "'Stars' if op.Visuals.op('galaxy').par.Attractorview == 'stars' else 'Abstract'",
     'btn_gprot': "'Whisp' if op.Visuals.op('galaxy').par.Protagonist == 'whisp' else 'Comet'",
