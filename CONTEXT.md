@@ -220,3 +220,8 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   pocket (ink alpha; expands in the pressure solve, thins as it expands, lingers in thick water). Settings:
   Thickness, Pressure, Air Pockets, Swirl, Hawking Radiation, Black Hole Size. ~30 fps. Tested with fake notes
   only. Lesson: an expanding quantity carried semi-Lagrangian must thin out by the divergence, or it runs away.
+- **2026-11-30 — session 7b.** Fix: the Fluid went black after the Image 2 build. `pow(x, 2.0)` with x < 0 (inside
+  the horizon) is undefined in GLSL and gave NaN on Michael's GPU; the flow spread it everywhere. Now `sq(x)` in
+  common.glsl, plus NaN guards in velocity, ink and pressure so a bad value can never stick. Window: MEDIUM button
+  in the Galaxy row (Harmony / Off); SHOW reads Stars / Abstract so the row fits. Lesson: never pow() a value
+  that can go negative; guard feedback loops against NaN.
