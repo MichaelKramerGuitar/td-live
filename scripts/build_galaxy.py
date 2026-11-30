@@ -320,7 +320,8 @@ if not has(G, 'Drain'):
     pg.appendFloat('Bgamount', label='Background Ink Amount')
     G.par.Drain, G.par.Bgamount = 0.5, 0.02
     G.par.Drain.default, G.par.Bgamount.default = 0.5, 0.02
-if not has(G, 'Medium'):
+new_medium = not has(G, 'Medium')
+if new_medium:
     # Image 2: harmony as the medium itself, the melody pushing against it
     pg = page(G, 'Medium')
     pg.appendMenu('Medium', label='Medium')
@@ -336,8 +337,9 @@ if not has(G, 'Medium'):
         G.par[k].default = v
 G.par.Medium.menuNames = ['off', 'harmony']
 G.par.Medium.menuLabels = ['Off (live-05: the creek bed only)', 'Harmony (the medium: thickness, pressure, air, the black hole)']
-if G.par.Medium.eval() not in ('off', 'harmony'):
+if new_medium or G.par.Medium.eval() not in ('off', 'harmony'):
     G.par.Medium = 'harmony'
+    G.par.Medium.default = 'harmony'
 G.par.Bgink.menuNames = ['off', 'grey', 'harmony']
 G.par.Bgink.menuLabels = ['Off', 'Grey', 'A muted shade of the harmony (shifting)']
 if G.par.Bgink.eval() not in ('off', 'grey', 'harmony'):
