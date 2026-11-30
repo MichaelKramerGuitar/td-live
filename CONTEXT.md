@@ -225,3 +225,7 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   common.glsl, plus NaN guards in velocity, ink and pressure so a bad value can never stick. Window: MEDIUM button
   in the Galaxy row (Harmony / Off); SHOW reads Stars / Abstract so the row fits. Lesson: never pow() a value
   that can go negative; guard feedback loops against NaN.
+- **2026-11-30 — session 7c.** Window: a Medium row in Harmony Galaxy (THICKNESS, PRESSURE, AIR POCKETS, SWIRL,
+  HAWKING RADIATION, BLACK HOLE SIZE), shown only when Texture = Fluid and Medium = Harmony (`SHOW_IF` in
+  build_live.py); each button steps through levels (`buttons.MEDIUM_LEVELS`). The panel gains a row (867 px).
+  Release live-06 "The Medium" (docs/releases/live-06-the-medium.md).
