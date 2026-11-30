@@ -1,5 +1,7 @@
 // Fluid: velocity step = advect + forces + vorticity confinement + viscosity.
 // in 0: velocity (last frame)  in 1: curl  in 2: bed (r = height of the harmony landscape)
+// Medium = harmony (Image 2): chord tones push smoothly, tensions swirl, outside notes pop; the water is thick in
+// the wells and in the black hole (the chord root), which spins and kicks its horizon when you play.
 // Forces: the background current (none / a whirl around home that also stirs the local key / a stream that turns
 // with the form), the creek bed (water is pushed down the bed's slopes and dragged over the shallows), and the
 // traveller pushing along its heading, plus a radial burst on each note.
@@ -47,9 +49,26 @@ void main()
     vec2 t = (uv - uTrav.xy) * a;
     float g = exp(-dot(t, t) / (uInj.z * uInj.z));
     v += uInj.x * uTrav.zw * g;
-    v += uInj.w * 3.0 * normalize(t + 1e-5) * g;
+    float thick = 0.0;
+    if (uSink.y > 0.5) {
+        // Image 2, the medium: what your note is over the chord decides how it moves the water.
+        float tl = length(t) + 1e-4;
+        float gw = exp(-dot(t, t) / (4.0 * uInj.z * uInj.z));
+        v += uKind.x * 1.6 * uTrav.zw * gw;                                   // chord tone: a smooth, wide push
+        v += uKind.y * 3.0 * uKind.w * vec2(-t.y, t.x) / tl * g * smoothstep(0.0, 0.6 * uInj.z, tl);  // tension: a swirl
+        v += uKind.z * 2.5 * t / tl * g;                                       // outside: a pop (and air, in the ink)
+        // the black hole (the chord root): an accretion swirl; emission kicks the horizon round
+        vec2 hd = (uv - uHole.xy) * a;
+        float hr = length(hd) + 1e-4;
+        float R = uHole.z;
+        v += (0.5 + 2.0 * uHole.w) * vec2(-hd.y, hd.x) / hr * smoothstep(0.3 * R, R, hr) * exp(-(hr - R) / (2.5 * R));
+        // thickness: heavy in the harmony's wells and inside the hole
+        thick = uMed.x * (0.06 * smoothstep(0.0, -0.25, h) + 0.25 * exp(-hr * hr / (R * R)));
+    } else {
+        v += uInj.w * 3.0 * normalize(t + 1e-5) * g;
+    }
     // viscosity (simple damping) and a safety clamp
-    v *= 1.0 - uFlow.w;
+    v *= 1.0 - clamp(uFlow.w + thick, 0.0, 0.6);
     float s = length(v);
     if (s > 6.0) v *= 6.0 / s;
     fragColor = vec4(v, 0.0, 1.0);

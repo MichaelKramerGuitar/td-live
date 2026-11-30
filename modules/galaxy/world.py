@@ -472,6 +472,18 @@ def background_ink(G, sim):
     return (cur[0], cur[1], cur[2], G.par.Bgamount.eval())
 
 
+KINDS = ('chord', 'tension', 'outside')
+
+
+def note_kind(pc, tones):
+    """What a note is over the current chord: a chord tone, a tension in its chord-scale, or outside it."""
+    import harmony as h
+    for r in tones.rows()[1:]:
+        if h.pc(r[0].val) == pc:
+            return 'tension' if r[2].val == 'tension' else 'chord'
+    return 'outside'
+
+
 def fluid_update(G):
     """Every frame: the traveller, its notes (pulses and pings), the current, the bed -> the fluid passes."""
     import time as _t
@@ -495,6 +507,9 @@ def fluid_update(G):
     now = _t.time()
     fn = _MEM.setdefault('fnote', {'pc': None, 't0': 0.0, 'pinged': False, 'lev': 0.0})
     pulse, ping, notecol = 0.0, 0.0, None
+    env = [x * 0.82 for x in _MEM.get('kenv', [0.0, 0.0, 0.0])]          # chord tone / tension / outside
+    _MEM['kenv'] = env
+    emit = 0.0
     if clar >= G.par.Whispclarity.eval() and lev > 0.04 and midi > 0:
         pc = int(round(midi)) % 12
         onset = pc != fn['pc'] or lev > fn['lev'] * 1.6 + 0.05
@@ -509,9 +524,18 @@ def fluid_update(G):
         names = {h.pc(r[0].val): r[0].val for r in tones.rows()[1:]} if tones.numRows > 1 else {}
         nm = names.get(pc) or ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][pc]
         notecol = colour(nm)
+        kind = note_kind(pc, tones)
+        if onset:
+            env[KINDS.index(kind)] = 1.0
+            if kind == 'tension':
+                _MEM['swirl'] = -_MEM.get('swirl', 1.0)
+        held = {'chord': 0.3, 'tension': 0.15, 'outside': 0.2}[kind]
+        env[KINDS.index(kind)] = max(env[KINDS.index(kind)], held)
+        emit = max(emit, {'chord': 0.35, 'tension': 0.7, 'outside': 1.0}[kind] * (1.0 if onset else 0.25))
     else:
         fn['pc'] = None
     fn['lev'] = lev
+    _MEM['emit'] = emit = max(emit, _MEM.get('emit', 0.0) * 0.85)
     dye = notecol or tuple(0.35 * x for x in sim['localcol'])
     clk = op.Song.op('out')
     s = E().song()
@@ -522,6 +546,19 @@ def fluid_update(G):
     lx, lz = sim['local'][0], sim['local'][2]
     lu, lv = to_uv(lx, lz)
     cur = {'none': 0, 'home': 1, 'form': 2}[G.par.Current.eval()]
+    # Image 2, the medium: tension (0 at home .. 1 far out) is pressure; the black hole is the chord root's place
+    med = G.par.Medium.eval() == 'harmony'
+    tn = max(0.0, (sim['tension'] - 0.15) / 0.85)
+    info = _MEM.get('info')
+    s_ = E().song()
+    hx, hz = 0.0, 0.0
+    if info and s_ is not None:
+        import journey as j
+        hx, hz = key_place(j.practical_key(info[1].root), s_.key)
+    target = to_uv(hx, hz)
+    hole = _MEM.get('hole') or target
+    hole = (hole[0] + (target[0] - hole[0]) * 0.08, hole[1] + (target[1] - hole[1]) * 0.08)
+    _MEM['hole'] = hole
     vals = {
         'uTrav': (tu, tv, hd[0], hd[1]),
         'uInj': (G.par.Push.eval(), G.par.Dyeamount.eval() * (1.0 if notecol else 0.4), 0.035, pulse),
@@ -531,7 +568,10 @@ def fluid_update(G):
         'uBed': (G.par.Bed.eval(), G.par.Beddrag.eval() * G.par.Bed.eval(), G.par.Wavespeed.eval(), ping),
         'uMisc': (G.par.Vorticity.eval(), aspect, now % 1000.0, G.par.Inkbright.eval()),
         'uBg': background_ink(G, sim),
-        'uSink': (G.par.Drain.eval() if cur == 1 else 0.0, 0.0, 0.0, 0.0),
+        'uSink': (G.par.Drain.eval() if cur == 1 else 0.0, 1.0 if med else 0.0, 0.0, 0.0),
+        'uMed': (G.par.Thickness.eval(), G.par.Pressure.eval() * tn, G.par.Air.eval(), tn),
+        'uKind': (env[0], env[1] * G.par.Tensionswirl.eval(), env[2], _MEM.get('swirl', 1.0)),
+        'uHole': (hole[0], hole[1], G.par.Horizon.eval() if med else 0.0, emit * G.par.Hawking.eval()),
     }
     for name in FLUID_PASSES:
         o = G.op(name)

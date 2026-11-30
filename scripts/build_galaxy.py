@@ -320,6 +320,24 @@ if not has(G, 'Drain'):
     pg.appendFloat('Bgamount', label='Background Ink Amount')
     G.par.Drain, G.par.Bgamount = 0.5, 0.02
     G.par.Drain.default, G.par.Bgamount.default = 0.5, 0.02
+if not has(G, 'Medium'):
+    # Image 2: harmony as the medium itself, the melody pushing against it
+    pg = page(G, 'Medium')
+    pg.appendMenu('Medium', label='Medium')
+    pg.appendFloat('Thickness', label='Thickness (in the wells and the black hole)')
+    pg.appendFloat('Pressure', label='Pressure (tension: wells up at the local key, flows home)')
+    pg.appendFloat('Air', label='Air Pockets (outside notes)')
+    pg.appendFloat('Tensionswirl', label='Swirl (tension notes)')
+    pg.appendFloat('Hawking', label='Hawking Radiation (notes off the horizon)')
+    pg.appendFloat('Horizon', label='Black Hole Size')
+    for k, v in (('Thickness', 1.0), ('Pressure', 1.0), ('Air', 1.0), ('Tensionswirl', 1.0), ('Hawking', 1.0),
+                 ('Horizon', 0.045)):
+        G.par[k] = v
+        G.par[k].default = v
+G.par.Medium.menuNames = ['off', 'harmony']
+G.par.Medium.menuLabels = ['Off (live-05: the creek bed only)', 'Harmony (the medium: thickness, pressure, air, the black hole)']
+if G.par.Medium.eval() not in ('off', 'harmony'):
+    G.par.Medium = 'harmony'
 G.par.Bgink.menuNames = ['off', 'grey', 'harmony']
 G.par.Bgink.menuLabels = ['Off', 'Grey', 'A muted shade of the harmony (shifting)']
 if G.par.Bgink.eval() not in ('off', 'grey', 'harmony'):
@@ -335,7 +353,7 @@ G.par.Texture.menuLabels = ['Lines (live-03)', 'Attractor', 'Fluid (ink in water
 
 FL = project.folder + '/modules/galaxy/fluid/'
 COMMON = open(FL + 'common.glsl', encoding='utf-8').read()
-UNIFORMS = ['uTrav', 'uInj', 'uDye', 'uFlow', 'uHome', 'uBed', 'uMisc', 'uBg', 'uSink']
+UNIFORMS = ['uTrav', 'uInj', 'uDye', 'uFlow', 'uHome', 'uBed', 'uMisc', 'uBg', 'uSink', 'uMed', 'uKind', 'uHole']
 SIM_RES = ('int(op.Config.par.Width * parent().par.Fluidres)', 'int(op.Config.par.Height * parent().par.Fluidres)')
 DYE_RES = ('int(op.Config.par.Width * parent().par.Dyeres)', 'int(op.Config.par.Height * parent().par.Dyeres)')
 for old in [c for c in G.children if c.name.startswith('fl_')]:
@@ -354,7 +372,8 @@ def fl_glsl(name, src, inputs, res, fmt='rgba32float', uniforms=False, x=3200, y
     o = G.create(glslTOP, name)
     o.nodeX, o.nodeY = x, y
     for i, inp in enumerate(inputs):                     # (a new GLSL TOP offers scripts 3 inputs: keep to 3)
-        o.inputConnectors[i].connect(inp)
+        if inp is not None:
+            o.inputConnectors[i].connect(inp)
     o.par.pixeldat = src.path
     o.par.format = fmt
     o.par.outputresolution = 'custom'
@@ -367,14 +386,14 @@ def fl_glsl(name, src, inputs, res, fmt='rgba32float', uniforms=False, x=3200, y
     return o
 
 
-def fl_zero(name, res, x, y):
+def fl_zero(name, res, x, y, alpha=1.0):
     z = G.create(constantTOP, name)
     z.nodeX, z.nodeY = x, y
     z.par.format = 'rgba32float'
     z.par.outputresolution = 'custom'
     z.par.resolutionw.expr, z.par.resolutionh.expr = res
     z.par.colorr = z.par.colorg = z.par.colorb = 0.0
-    z.par.alpha = 1.0
+    z.par.alpha = alpha
     return z
 
 
@@ -393,7 +412,7 @@ vfb.nodeX, vfb.nodeY = 3200, 250
 vfb.inputConnectors[0].connect(fl_zero('fl_zero_sim', SIM_RES, 3050, 250))
 curl = fl_glsl('fl_curl', fl_src('curl'), [vfb], SIM_RES, x=3350, y=300)
 vel = fl_glsl('fl_vel', fl_src('velocity'), [vfb, curl, fbed], SIM_RES, uniforms=True, x=3500, y=250)
-div = fl_glsl('fl_div', fl_src('divergence'), [vel], SIM_RES, uniforms=True, x=3650, y=250)
+div = fl_glsl('fl_div', fl_src('divergence'), [vel, None], SIM_RES, uniforms=True, x=3650, y=250)
 pfb = G.create(feedbackTOP, 'fl_p_fb')
 pfb.nodeX, pfb.nodeY = 3650, 100
 pfb.inputConnectors[0].connect(fl_zero('fl_zero_p', SIM_RES, 3500, 100))
@@ -407,9 +426,10 @@ vfb.par.top = proj.path
 
 dfb = G.create(feedbackTOP, 'fl_dye_fb')
 dfb.nodeX, dfb.nodeY = 6300, 450
-dfb.inputConnectors[0].connect(fl_zero('fl_zero_dye', DYE_RES, 6150, 450))
-dye = fl_glsl('fl_dye', fl_src('dye'), [dfb, proj], DYE_RES, fmt='rgba16float', uniforms=True, x=6450, y=450)
+dfb.inputConnectors[0].connect(fl_zero('fl_zero_dye', DYE_RES, 6150, 450, alpha=0.0))   # (a = air: none)
+dye = fl_glsl('fl_dye', fl_src('dye'), [dfb, proj, fbed], DYE_RES, fmt='rgba16float', uniforms=True, x=6450, y=450)
 dfb.par.top = dye.path
+div.inputConnectors[1].connect(dfb)                     # air (last frame's ink alpha) expands
 wfb = G.create(feedbackTOP, 'fl_wave_fb')
 wfb.nodeX, wfb.nodeY = 6300, 650
 wfb.inputConnectors[0].connect(fl_zero('fl_zero_wave', DYE_RES, 6150, 650))
