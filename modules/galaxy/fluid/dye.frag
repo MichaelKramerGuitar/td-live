@@ -23,7 +23,11 @@ void main()
     d += uBg.rgb * uBg.w * edge * streak;
     if (uSink.y > 0.5) {
         float thick = smoothstep(0.0, -0.25, texture(sTD2DInputs[2], uv).r);
-        air = pr.a * mix(0.965, 0.99, thick) + uMed.z * g * (1.6 * uKind.z + 0.15 * uKind.y);
+        vec2 vt = 1.0 / vres;                            // expanding air thins out (else bubbles grow forever)
+        float dv = 0.5 * (texture(sTD2DInputs[1], uv + vec2(vt.x, 0)).x - texture(sTD2DInputs[1], uv - vec2(vt.x, 0)).x
+                        + texture(sTD2DInputs[1], uv + vec2(0, vt.y)).y - texture(sTD2DInputs[1], uv - vec2(0, vt.y)).y);
+        air = pr.a * mix(0.95, 0.985, thick) / (1.0 + 2.0 * max(dv, 0.0));
+        air += uMed.z * g * (1.6 * uKind.z + 0.15 * uKind.y);
         d *= 1.0 - 0.05 * clamp(air, 0.0, 1.0);
         vec2 a = vec2(uMisc.y, 1.0);
         vec2 hd = (uv - uHole.xy) * a;

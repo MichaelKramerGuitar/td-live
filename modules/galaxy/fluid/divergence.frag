@@ -31,7 +31,7 @@ void main()
         float R = uHole.z, w = 0.25 * uHole.z;
         float ring = exp(-pow(length(hd) - R, 2.0) / (w * w)) / (6.2832 * R * 1.7725 * w * N / uMisc.y);
         div -= uHole.w * 30.0 * (ring - edge);
-        div -= uMed.z * 0.3 * clamp(texture(sTD2DInputs[1], uv).a, 0.0, 2.0);
+        div -= uMed.z * 0.15 * clamp(texture(sTD2DInputs[1], uv).a, 0.0, 1.0);
     }
     fragColor = vec4(div, 0.0, 0.0, 1.0);
 }
