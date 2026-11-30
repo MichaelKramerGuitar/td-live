@@ -29,7 +29,7 @@ void main()
         float ab = smoothstep(0.12, 0.5, s0.a);
         col = col * (1.0 - 0.75 * ab) + vec3(0.75, 0.88, 1.0) * clamp(length(ga) * 4.0, 0.0, 1.0) * 0.7;
         col *= smoothstep(0.55 * R, 0.8 * R, hr);
-        col += vec3(1.0, 0.92, 0.8) * (0.08 + 0.5 * uHole.w) * exp(-pow((hr - 0.85 * R) / (0.07 * R), 2.0));
+        col += vec3(1.0, 0.92, 0.8) * (0.08 + 0.5 * uHole.w) * exp(-sq((hr - 0.85 * R) / (0.07 * R)));
     }
     fragColor = TDOutputSwizzle(vec4(col, 1.0));
 }

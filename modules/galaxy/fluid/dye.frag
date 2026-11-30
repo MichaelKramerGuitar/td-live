@@ -34,8 +34,9 @@ void main()
         float hr = length(hd) + 1e-5, R = uHole.z;
         vec2 td = normalize((uTrav.xy - uHole.xy) * a + 1e-5);
         float face = 0.3 + 0.7 * max(0.0, dot(hd / hr, td));
-        d += uDye.rgb * uHole.w * 0.35 * exp(-pow((hr - R) / (0.18 * R), 2.0)) * face;
+        d += uDye.rgb * uHole.w * 0.35 * exp(-sq((hr - R) / (0.18 * R))) * face;
         d *= mix(0.85, 1.0, smoothstep(0.55 * R, 0.9 * R, hr));
     }
+    if (any(isnan(d)) || isnan(air)) { d = vec3(0.0); air = 0.0; }
     fragColor = vec4(d, air);
 }

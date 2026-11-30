@@ -9,5 +9,6 @@ void main()
     float B = texelFetch(sTD2DInputs[0], clamp(p - ivec2(0, 1), ivec2(0), r - 1), 0).x;
     float T = texelFetch(sTD2DInputs[0], clamp(p + ivec2(0, 1), ivec2(0), r - 1), 0).x;
     float d = texelFetch(sTD2DInputs[1], p, 0).x;
-    fragColor = vec4(0.999 * 0.25 * (L + R + B + T - d), 0.0, 0.0, 1.0);   // (0.999: air isn't balanced; no drift)
+    float pn = 0.999 * 0.25 * (L + R + B + T - d);
+    fragColor = vec4(isnan(pn) || isinf(pn) ? 0.0 : pn, 0.0, 0.0, 1.0);   // (0.999: air is not balanced: no drift; NaN guard)
 }

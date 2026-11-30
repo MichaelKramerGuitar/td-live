@@ -71,5 +71,6 @@ void main()
     v *= 1.0 - clamp(uFlow.w + thick, 0.0, 0.6);
     float s = length(v);
     if (s > 6.0) v *= 6.0 / s;
+    if (any(isnan(v)) || any(isinf(v))) v = vec2(0.0);   // (a bad value would spread everywhere)
     fragColor = vec4(v, 0.0, 1.0);
 }

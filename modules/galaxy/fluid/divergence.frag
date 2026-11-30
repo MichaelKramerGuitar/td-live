@@ -29,7 +29,7 @@ void main()
         div -= uMed.y * 20.0 * (src - snk);
         vec2 hd = (uv - uHole.xy) * vec2(uMisc.y, 1.0);
         float R = uHole.z, w = 0.25 * uHole.z;
-        float ring = exp(-pow(length(hd) - R, 2.0) / (w * w)) / (6.2832 * R * 1.7725 * w * N / uMisc.y);
+        float ring = exp(-sq(length(hd) - R) / (w * w)) / (6.2832 * R * 1.7725 * w * N / uMisc.y);
         div -= uHole.w * 30.0 * (ring - edge);
         div -= uMed.z * 0.15 * clamp(texture(sTD2DInputs[1], uv).a, 0.0, 1.0);
     }
