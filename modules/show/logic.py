@@ -69,6 +69,41 @@ def kind():
     return S().fetch('kind', S().par.Armed.eval())
 
 
+# ---------------------------------------------------------------- the audio input's health
+# After a take, the ASIO input sometimes stops streaming until audio_in's Active is toggled off and on (Michael,
+# 2026-11-30). So: restart it at every start and after every take, and watch the guitar signal - a live input always
+# carries a little noise, a stalled one repeats the same samples - restarting it if it freezes.
+_AUDIO = {'last': None, 'same': 0, 'kicked': -1e9, 'note_until': 0.0}
+
+
+def kick_audio(note=''):
+    a = op.Sources.op('audio_in')
+    if a is None:
+        return
+    a.par.active = False
+    later(lambda: setattr(op.Sources.op('audio_in').par, 'active', True), 2)
+    _AUDIO['kicked'] = absTime.seconds
+    _AUDIO['same'] = 0
+    if note:
+        _AUDIO['note'], _AUDIO['note_until'] = note, absTime.seconds + 4.0
+
+
+def _watch_audio():
+    g = op.Sources.op('guitar')
+    if g is None or g.numChans == 0 or not op.Sources.op('audio_in').par.active.eval():
+        return
+    ch = g[0]
+    fp = (ch[0], ch[len(ch) // 2], ch[len(ch) - 1])
+    _AUDIO['same'] = _AUDIO['same'] + 1 if fp == _AUDIO['last'] else 0
+    _AUDIO['last'] = fp
+    if _AUDIO['same'] > 45 and absTime.seconds - _AUDIO['kicked'] > 10.0:      # ~1.5 s frozen
+        kick_audio('audio input stalled: restarted it')
+
+
+def audio_note():
+    return _AUDIO.get('note', '') if absTime.seconds < _AUDIO['note_until'] else ''
+
+
 def start(k=None):
     s = S()
     if state() != 'idle':
@@ -81,6 +116,7 @@ def start(k=None):
     if count is None:
         count = max(0, s.par.Countdown.eval())
     s.store('t_go', absTime.seconds + count)           # t_go = downbeat of bar 1
+    kick_audio()                                       # (fresh input for every take/rehearsal, during the count-in)
     s.store('state', 'countdown')
 
 
@@ -89,6 +125,7 @@ def stop():
     if state() == 'running' and kind() == 'record':
         _record(False)
         later(lambda: op.Show.op('playback').module.select_newest(), 30)   # the take just made
+        later(kick_audio, 15)                          # (the input could stall after a take)
     s.store('state', 'idle')
 
 
@@ -162,6 +199,9 @@ def tick():
     ov.op('count_text').par.text = big
     ov.op('status_text').par.text = small
     rec = (k == 'record' and st != 'idle')
+    _watch_audio()
+    if audio_note():
+        small += '   |   ' + audio_note()
     s.store('ui_status', small)                        # the TDlive window header shows it (not the preview)
     s.store('ui_rec', rec)
     ov.op('status_text').par.fontcolorr = 1.0
