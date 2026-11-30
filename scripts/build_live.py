@@ -510,7 +510,7 @@ WIDEST = {   # the widest text each button can show (sets its width)
     'btn_ncaption': ['On', 'Off'], 'btn_nmap': ['On', 'Off'], 'btn_nnames': ['On', 'Off'],
     'btn_ndo': ['Fixed do', 'Movable do'],
     'btn_gview': ['Body cam', 'Follow', 'Above'], 'btn_gprot': ['Whisp', 'Comet'],
-    'btn_gtex': ['Attractor', 'Lines', 'Fluid'], 'btn_gmedium': ['Harmony', 'Off'], 'btn_gpstyle': ['Points', 'Trails', 'Both'], 'btn_gaview': ['With stars', 'Abstract'], 'btn_ggrid': ['On', 'Off'], 'btn_gtether': ['On', 'Off'],
+    'btn_gtex': ['Attractor', 'Lines', 'Fluid'], 'btn_gmedium': ['Harmony', 'Off'], 'btn_gpstyle': ['Points', 'Trails', 'Both'], 'btn_gaview': ['Stars', 'Abstract'], 'btn_ggrid': ['On', 'Off'], 'btn_gtether': ['On', 'Off'],
     'btn_gnames': ['On', 'Off'], 'btn_gcaption': ['On', 'Off'], 'btn_nphrasing': ['8+2 \u00b7 4', 'Alternate', 'as written'],
 }
 CTRL_H = PAD * 2 + len(ROWS) * (CAP_H + BTN_H) + (len(ROWS) - 1) * ROW_GAP
@@ -720,7 +720,7 @@ LABELS = {
     'btn_gtex': "op.Visuals.op('galaxy').par.Texture.eval().capitalize()",
     'btn_gmedium': "op.Visuals.op('galaxy').par.Medium.eval().capitalize()",
     'btn_gpstyle': "op.Visuals.op('galaxy').par.Particlestyle.eval().capitalize()",
-    'btn_gaview': "'With stars' if op.Visuals.op('galaxy').par.Attractorview == 'stars' else 'Abstract'",
+    'btn_gaview': "'Stars' if op.Visuals.op('galaxy').par.Attractorview == 'stars' else 'Abstract'",
     'btn_gprot': "'Whisp' if op.Visuals.op('galaxy').par.Protagonist == 'whisp' else 'Comet'",
     'btn_ggrid': "'On' if op.Visuals.op('galaxy').par.Grid else 'Off'",
     'btn_gtether': "'On' if op.Visuals.op('galaxy').par.Tether else 'Off'",
