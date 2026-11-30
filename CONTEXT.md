@@ -211,3 +211,12 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - **2026-11-27 — release live-05 (Fluid).** Michael played the fluid: "BY FAR the most interactive feeling duo
   partner", and it evoked Hawking radiation: the harmony nodes as moving black holes, the melody "coming off"
   them. Keep that image for Image 2 (harmony as the medium). Notes: docs/releases/live-05-fluid.md.
+- **2026-11-30 — session 7.** Fluid, Image 2: harmony as the medium (visuals/galaxy › Medium = harmony; off =
+  live-05). The black hole = the current chord root's star (eases to it on each change): thick water, an accretion
+  swirl, a dark core with a photon ring, slight lensing; your notes radiate ink off its horizon, stronger the more
+  they pull against the chord (Michael's Hawking-radiation image). Thickness also in the bed's wells. Pressure =
+  journey tension (water wells up at the local key and drains home). Your note over the chord (`world.note_kind`
+  from song/tones): chord tone = smooth wide push, tension = a swirl (alternating spin), outside = a pop and an air
+  pocket (ink alpha; expands in the pressure solve, thins as it expands, lingers in thick water). Settings:
+  Thickness, Pressure, Air Pockets, Swirl, Hawking Radiation, Black Hole Size. ~30 fps. Tested with fake notes
+  only. Lesson: an expanding quantity carried semi-Lagrangian must thin out by the divergence, or it runs away.
