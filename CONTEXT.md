@@ -232,3 +232,14 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - **2026-11-30 — session 7d.** Solar (Miles Davis) chart: standard changes, key-free, home C minor; analysis is
   Claude's first reading (ii-V's down by whole steps F, Eb, Db; minor ii-V home), melody nodes to come from
   Michael. Quality `-maj7` (melodic minor). TDlive.toe saved by Michael after the Medium row; release live-06.
+- **2026-12-01 — session 8 (release live-07).** Michael's local repo had a zero-filled `refs/heads/main` and
+  `refs/tags/live-06` (written as the bridge dropped on 11-30): repaired from git's own log/remote (backup
+  `.git/main.zeroed-backup`), fsck clean. Built: STAGE window (visuals only; fills display N when there are 2+,
+  else a framed 960x540 window), SHARE Off/NDI/Spout (Spout: "Unable to share DirectX Texture... not Vulkan
+  compatible on this GPU"; NDI works, carries the guitar), Config › Audio Routing (click / playback outputs as
+  `N:Output_N`), the camera recorded next to every take (`cam_take` Select TOP -> `cam_recorder`, Hap, same frame;
+  a wire can't cross COMPs, the first try recorded 128x128), take info json, export add-ons via
+  tools/exportgraph.py (title + line with fade, Reels-safe; human inset/split/ghost; tested on every combination
+  with ffmpeg offline + a real take). Seen once: the first take right after a full rebuild came out 4x long (1572
+  frames in 13 s; camera file fine); not reproduced. Docs: OBS.md, STAGE.md (parked), LIVE_RIG.md.
+  Audience context (project doc audience/STRATEGY.md): posts with people reach ~6x; every post a title + one line.

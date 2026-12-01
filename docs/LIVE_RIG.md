@@ -35,6 +35,16 @@
    (1920x1080, or 1080x1920 for 9:16), ready for YouTube/Instagram, in the background (progress in the button, a blue bar and the header). Needs ffmpeg once:
    `winget install Gyan.FFmpeg` in a terminal (or set `config` › Export › ffmpeg.exe). Takes are the staging
    area (Hap: perfect for recording, but most players can't open it); exports are what you keep and share.
+   **Export add-ons** (live-07): **TITLE** Off / Title / Title + line (the tune from the take's info file, the line
+   defaults to the composer; text, place, size and seconds in `config` › Export) fades in over the opening seconds,
+   above the Reels/Shorts captions in 9:16. **HUMAN** Off / Inset / Split / Ghost frames the camera that was
+   recorded next to the take (`Takes/<take>_cam.mov`; `config` › Export › Record the Camera). Takes made before
+   live-07 have no camera file, so HUMAN doesn't apply to them. The export's name says what it carries
+   (`..._split_titled.mp4`). Each take also gets `Takes/<take>.json` (tune, composer, key, tempo, meter, mode).
+   **STAGE** opens a visuals-only window (no buttons, no status): it fills the projector when a second display is
+   connected (`show` › Stage › Stage Display), else a framed window to check it. **SHARE** Off / NDI / Spout sends
+   the visuals to OBS (NDI also carries the guitar; Spout fails on this laptop's GPU). See docs/OBS.md.
+   Audio routing: `config` › Audio Routing (click outputs, e.g. `3 4` for headphones; take playback outputs).
 7. **Me** (landscape) cycles Outline / Ghost / Negative behind the land, then a corner tile ↖ ↗ ↙ ↘ (your
    natural camera, like a speaker on a call). Tile size, look (natural or styled) and opacity: `visuals/landscape`
    › Me page.
@@ -90,7 +100,7 @@ exec(open(project.folder + '/scripts/build_live.py', encoding='utf-8').read(), g
 | `analysis` | `op.Analysis` | **the bus**, `analysis/out` |
 | `visuals` | `op.Visuals` | one COMP per mode, each with `out1`: `mirror`, `ripples`, `landscape`, `notation` (three circles, `scripts/build_notation.py`, see `docs/NOTATION.md`), `galaxy` (Harmony Galaxy, `scripts/build_galaxy.py`, `modules/galaxy/world.py`) |
 | `visuals/landscape` | | Michael's fretboard landscape (built by `scripts/build_landscape.py`, shaders in `modules/landscape/`): `song/positions` -> `masses` / `mass_colors` (Script TOPs) -> `field` (GLSL: well depth + colour) -> `smooth` (eases between chords) -> line grids `terrain` / `frets` / `strings` (GLSL MAT sinks them into the wells) + `planets` (instanced, root/3rd/7th) -> `render` -> glow. Parameters: Flip (low string on the right), Depth, Spread, Contrast, Ease (chord morph speed), Brightness, Planet Size, Planets From Weight, Planet Clarity (radiant cloud .. crisp), Planet Radiance (halo); Me page (the camera as light behind the land): Style (ghost / outline / negative), Brightness, Follows Playing, Fade After Playing, Tint With Chord Root Colour, Cut The Room, Focus; Camera page: Eye Height, Eye Behind Bridge, Look Point, Field Of View |
-| `output` | `op.Output` | `modes` switch → `final` (exactly what is recorded) → `recorder`; `preview` = final + countdown/status |
+| `output` | `op.Output` | `modes` switch → `final` (exactly what is recorded) → `recorder`; `cam_take` → `cam_recorder` (the camera next to the take); `stage_fit` (stage window), `ndi_out` / `spout_out` (SHARE); `preview` = final + countdown/status |
 | `song` | `op.Song` | Chart / Key / Tempo / Count-in Bars / Frets; `engine` (form clock + harmony, from `tools/`); outputs `now` (where we are), `tones` (current chord-scale: note, interval, role, weight, colour), `positions` (every fretboard position of it, for the current Config › Guitar › Tuning), `out` CHOP (playing, counting_in, beat, bar, chorus, beat_phase, bar_phase, chord_index) |
 | `show` | `op.Show` | Rehearse / Record / Stop / Armed / Mode / Me In Shot / Countdown / Status; the TDlive window (`panel`, `window`); keys |
 
