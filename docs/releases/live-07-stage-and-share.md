@@ -11,6 +11,9 @@ and the person playing.
     Shorts cover with their captions. Place, size and how long: Config › Export.
   - **HUMAN:** Off / Inset / Split / Ghost. Every take now records the camera next to it, in sync, so an export
     can show you in a corner window, below the visuals (9:16) or beside them (16:9), or faintly behind them.
+  - **Preview:** with TITLE or HUMAN on, the window's monitor shows what the export will look like (the title
+    in the export's own fonts and place, the live camera in the chosen layout). The preview is never recorded:
+    takes stay clean, and the add-ons are applied at Export.
   - Exports say what they carry in their names (`..._split_titled.mp4`). Each take keeps a small info file
     (tune, composer, key, tempo, meter, mode).
 - **STAGE:** a visuals-only window (no buttons, no status, no click dot) that fills the projector when a second

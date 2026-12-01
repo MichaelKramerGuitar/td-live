@@ -39,7 +39,8 @@
    defaults to the composer; text, place, size and seconds in `config` › Export) fades in over the opening seconds,
    above the Reels/Shorts captions in 9:16. **HUMAN** Off / Inset / Split / Ghost frames the camera that was
    recorded next to the take (`Takes/<take>_cam.mov`; `config` › Export › Record the Camera). Takes made before
-   live-07 have no camera file, so HUMAN doesn't apply to them. The export's name says what it carries
+   live-07 have no camera file, so HUMAN doesn't apply to them. With TITLE or HUMAN on, the monitor previews the
+   export (live camera; never recorded). The export's name says what it carries
    (`..._split_titled.mp4`). Each take also gets `Takes/<take>.json` (tune, composer, key, tempo, meter, mode).
    **STAGE** opens a visuals-only window (no buttons, no status): it fills the projector when a second display is
    connected (`show` › Stage › Stage Display), else a framed window to check it. **SHARE** Off / NDI / Spout sends
