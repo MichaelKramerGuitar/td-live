@@ -91,10 +91,11 @@ if hasattr(nd.par, 'audiochop'):
 REPORT['share'] = [sp.errors(), nd.errors()]
 
 # ---------------------------------------------------------------- the camera, recorded next to each take
-if O.op('cam_take') is not None and O.op('cam_take').OPType != 'nullTOP':
+if O.op('cam_take') is not None and O.op('cam_take').OPType != 'selectTOP':
     O.op('cam_take').destroy()
-ccam = ensure(O, nullTOP, 'cam_take', 650, 300)           # the camera as it is (not the in-shot switch, not cropped):
-ccam.inputConnectors[0].connect(op.Sources.op('camera'))  # the export frames it per layout
+ccam = ensure(O, selectTOP, 'cam_take', 650, 300)         # the camera as it is (not the in-shot switch, not cropped;
+ccam.par.top = op.Sources.op('camera').path               # the export frames it per layout). A Select: wires can't
+                                                          # cross from sources/ into output/.
 crec = ensure(O, moviefileoutTOP, 'cam_recorder', 800, 300)
 crec.inputConnectors[0].connect(ccam)
 crec.par.type = 'movie'
