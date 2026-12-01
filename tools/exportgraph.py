@@ -29,9 +29,21 @@ def fade_alpha(seconds):
     return "if(lt(t,%.3f),%s,max(0,(%.3f-t)/0.8))" % (s - 0.8, a_in, s)
 
 
-def title_filters(w, h, place='lower', size=1.0, seconds=6.0, with_line=False, top_of=None):
-    """drawtext filters (comma-joined) for title.txt (and line.txt). `top_of`: (x, y, w, h) of the visuals'
-    area when a layout shares the frame, so the title stays over the visuals."""
+SHARE = {'inset': 0.3, 'split': 0.62, 'ghost': 0.25}     # default amount per layout (inset width, visuals' share,
+                                                          # ghost opacity)
+
+
+def visuals_area(w, h, layout, amount=None):
+    """Where the visuals sit in the frame (x, y, w, h from the top left), or None when they fill it."""
+    if layout != 'split':
+        return None
+    share = amount if amount else SHARE['split']
+    return (0, 0, w, _even(h * share)) if h > w else (0, 0, _even(w * share), h)
+
+
+def title_layout(w, h, place='lower', size=1.0, with_line=False, top_of=None):
+    """Title geometry in pixels from the top left: font sizes, x, the title's y and the line's y. Shared by the
+    export (drawtext) and the TDlive window's preview."""
     ax, ay, aw, ah = top_of or (0, 0, w, h)
     portrait = h > w
     short = min(aw, ah)
@@ -46,6 +58,14 @@ def title_filters(w, h, place='lower', size=1.0, seconds=6.0, with_line=False, t
         y0 = ay + int(round((ah - block) / 2))
     else:                                               # lower: above the Reels/Shorts caption area in 9:16
         y0 = ay + ah - block - int(round(ah * (0.24 if portrait and not top_of else 0.09)))
+    return {'fs_title': fs_t, 'fs_line': fs_l, 'x': mx, 'y_title': y0, 'y_line': y0 + fs_t + gap}
+
+
+def title_filters(w, h, place='lower', size=1.0, seconds=6.0, with_line=False, top_of=None):
+    """drawtext filters (comma-joined) for title.txt (and line.txt). `top_of`: (x, y, w, h) of the visuals'
+    area when a layout shares the frame, so the title stays over the visuals."""
+    g = title_layout(w, h, place, size, with_line, top_of)
+    fs_t, fs_l, mx, y0 = g['fs_title'], g['fs_line'], g['x'], g['y_title']
     alpha = fade_alpha(seconds)
     enable = (":enable='lt(t,%.3f)'" % float(seconds)) if seconds else ''
     common = ("fontcolor=white:shadowcolor=black@0.55:shadowx=%d:shadowy=%d:expansion=none:alpha='%s'%s"
@@ -53,7 +73,7 @@ def title_filters(w, h, place='lower', size=1.0, seconds=6.0, with_line=False, t
     out = ["drawtext=fontfile=title.ttf:textfile=title.txt:fontsize=%d:x=%d:y=%d:%s" % (fs_t, mx, y0, common)]
     if with_line:
         out.append("drawtext=fontfile=line.ttf:textfile=line.txt:fontsize=%d:x=%d:y=%d:%s"
-                   % (fs_l, mx, y0 + fs_t + gap, common))
+                   % (fs_l, mx, g['y_line'], common))
     return ','.join(out)
 
 
@@ -65,7 +85,7 @@ def build(w, h, layout='off', title='off', place='lower', size=1.0, seconds=6.0,
     area = None
     cur = 'v0'
     if layout == 'inset':
-        frac = amount if amount else 0.3
+        frac = amount if amount else SHARE['inset']
         iw = _even(min(w, h) * frac)
         m = _even(min(w, h) * 0.05)
         b = max(2, _even(min(w, h) * 0.004))
@@ -76,7 +96,7 @@ def build(w, h, layout='off', title='off', place='lower', size=1.0, seconds=6.0,
         parts.append("[v0][cam]overlay=x=%s:y=%s:eof_action=pass[v1]" % (x, y))
         cur = 'v1'
     elif layout == 'split':
-        share = amount if amount else 0.62               # the visuals' share of the frame
+        share = amount if amount else SHARE['split']     # the visuals' share of the frame
         if h > w:
             hv = _even(h * share)
             hc = h - hv
@@ -95,7 +115,7 @@ def build(w, h, layout='off', title='off', place='lower', size=1.0, seconds=6.0,
             area = (0, 0, wv, h)
         cur = 'v1'
     elif layout == 'ghost':
-        op_ = amount if amount else 0.25
+        op_ = amount if amount else SHARE['ghost']
         parts.append("[v0]format=gbrp[va]")
         parts.append("[1:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1,hue=s=0,format=gbrp[cg]"
                      % (w, h, w, h))

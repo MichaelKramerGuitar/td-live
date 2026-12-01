@@ -127,3 +127,57 @@ C.par.Exporthuman.menuLabels = ['Off', 'Inset (a corner window)', 'Split (visual
                                 'Ghost (you faintly behind the visuals)']
 C.par.Exportcorner.menuNames = ['top_right', 'top_left', 'bottom_right', 'bottom_left']
 C.par.Exportcorner.menuLabels = ['Top Right', 'Top Left', 'Bottom Right', 'Bottom Left']
+
+# ---------------------------------------------------------------- the add-ons, previewed in the window's monitor
+# What the next export will look like (title, the camera's layout), drawn over the monitor picture only: takes
+# record output/final, which never passes through here.
+X = "op.Show.op('export').module"
+pcam = ensure(O, selectTOP, 'addon_cam', 650, -250)
+pcam.par.top = op.Sources.op('camera').path
+texts = []
+for i, (nm, which, bold) in enumerate((('addon_title', 'title', True), ('addon_line', 'line', False))):
+    t = ensure(O, textTOP, nm, 650, -400 - 120 * i)
+    t.par.outputresolution = 'custom'
+    t.par.resolutionw.expr, t.par.resolutionh.expr = W, H
+    t.par.bgalpha = 0
+    t.par.alignx, t.par.aligny = 'left', 'top'
+    t.par.text.expr = "%s.preview_text(%r) + ('' if absTime.frame else '')" % (X, which)
+    t.par.font = 'Segoe UI Semibold' if bold else 'Segoe UI Light'
+    key = 'fs_title' if which == 'title' else 'fs_line'
+    t.par.fontsizex.expr = "%s.preview_geom(%r)" % (X, key)
+    t.par.positionx.expr = "%s.preview_geom('x')" % X
+    t.par.positiony.expr = "-%s.preview_geom(%r)" % (X, 'y_title' if which == 'title' else 'y_line')
+    if hasattr(t.par, 'fontcolorr'):
+        t.par.fontcolorr = t.par.fontcolorg = t.par.fontcolorb = 1.0
+    texts.append(t)
+tcomp = ensure(O, compositeTOP, 'addon_text', 800, -450)
+tcomp.inputConnectors[0].connect(texts[0])
+tcomp.inputConnectors[1].connect(texts[1])
+tcomp.par.operand = 'over'
+pv = O.op('addon_view')
+if pv is not None and pv.OPType != 'glslTOP':
+    pv.destroy()
+    pv = None
+if pv is None:
+    pv = O.create(glslTOP, 'addon_view')
+    pv.nodeX, pv.nodeY = 650, -100
+src = ensure(O, textDAT, 'addon_view_frag', 800, -100)
+src.text = open(project.folder + '/modules/show/addon_preview.frag', encoding='utf-8').read()
+pv.par.pixeldat = src.path
+pv.par.outputresolution = 'custom'
+pv.par.resolutionw.expr, pv.par.resolutionh.expr = W, H
+pv.inputConnectors[0].connect(O.op('monitor_source'))
+pv.inputConnectors[1].connect(pcam)
+pv.inputConnectors[2].connect(tcomp)
+pv.par.vec0name, pv.par.vec1name = 'uL', 'uRes'
+for k, ch in enumerate('xyzw'):
+    getattr(pv.par, 'vec0value' + ch).expr = "%s.preview_uniform()[%d] + 0 * absTime.frame" % (X, k)
+pv.par.vec1valuex.expr, pv.par.vec1valuey.expr = W, H
+pv.par.vec1valuez.expr = "op.Sources.op('camera').width"
+pv.par.vec1valuew.expr = "op.Sources.op('camera').height"
+# the monitor shows the preview; the recorder still records output/final
+ov = O.op('preview')
+for c_ in ov.inputConnectors:
+    if c_.connections and c_.connections[0].owner == O.op('monitor_source'):
+        c_.connect(pv)
+REPORT['addon_preview'] = pv.errors() or 'ok'

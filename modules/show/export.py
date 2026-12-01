@@ -114,6 +114,41 @@ def addons(sel, w, h):
     return graph, tmp, tag, cam
 
 
+def preview_text(which):
+    """The title / line the window's preview shows: your text, else the chart's tune / composer."""
+    C = op.Config
+    ch = {}
+    try:
+        ch = op.Song.op('engine').module.song().chart or {}
+    except Exception:
+        pass
+    if which == 'title':
+        return C.par.Exporttitletext.eval().strip() or ch.get('title') or op.Song.par.Chart.eval().replace('_', ' ').title()
+    if C.par.Exporttitle.eval() != 'title_line':
+        return ''
+    return C.par.Exportline.eval().strip() or ch.get('composer', '')
+
+
+def preview_geom(key):
+    """Title geometry for the preview, in the preview's pixels (same rules as the export)."""
+    import exportgraph as eg
+    C = op.Config
+    w, h = int(C.par.Width.eval()), int(C.par.Height.eval())
+    layout = C.par.Exporthuman.eval()
+    g = eg.title_layout(w, h, C.par.Exportplace.eval(), C.par.Exporttitlesize.eval(),
+                        bool(preview_text('line')), eg.visuals_area(w, h, layout))
+    return g[key]
+
+
+def preview_uniform():
+    import exportgraph as eg
+    C = op.Config
+    layout = C.par.Exporthuman.eval()
+    return (['off', 'inset', 'split', 'ghost'].index(layout),
+            ['top_right', 'top_left', 'bottom_right', 'bottom_left'].index(C.par.Exportcorner.eval()),
+            eg.SHARE.get(layout, 0.0), 1.0 if C.par.Exporttitle.eval() != 'off' else 0.0)
+
+
 def addons_label():
     """Short text for the window: what the next export adds."""
     C = op.Config
