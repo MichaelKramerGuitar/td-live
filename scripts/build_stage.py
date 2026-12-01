@@ -40,8 +40,8 @@ if has(SH, 'Clickoutputs'):                     # (the old, unused setting: now 
 
 def outs_expr(parname):
     # an Audio Device Out's `outputs` from a list of interface output numbers ('3 4' -> '3:Output_3 4:Output_4')
-    return ("' '.join(n for n in me.par.outputs.menuNames if n.split(':')[0] in op.Config.par.%s.eval().split()) "
-            "or '*'" % parname)
+    # (built from the numbers, not the menu: an inactive device's menu is empty until it opens)
+    return "' '.join('%%s:Output_%%s' %% (n, n) for n in op.Config.par.%s.eval().split() if n.isdigit()) or '*'" % parname
 
 
 op('/project1/click/to_interface').par.outputs.expr = outs_expr('Clickouts')
