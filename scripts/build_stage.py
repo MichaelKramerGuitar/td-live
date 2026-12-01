@@ -129,6 +129,7 @@ C.par.Exportcorner.menuNames = ['top_right', 'top_left', 'bottom_right', 'bottom
 C.par.Exportcorner.menuLabels = ['Top Right', 'Top Left', 'Bottom Right', 'Bottom Left']
 
 # ---------------------------------------------------------------- the add-ons, previewed in the window's monitor
+import os
 # What the next export will look like (title, the camera's layout), drawn over the monitor picture only: takes
 # record output/final, which never passes through here.
 X = "op.Show.op('export').module"
@@ -142,8 +143,11 @@ for i, (nm, which, bold) in enumerate((('addon_title', 'title', True), ('addon_l
     t.par.bgalpha = 0
     t.par.alignx, t.par.aligny = 'left', 'top'
     t.par.text.expr = "%s.preview_text(%r) + ('' if absTime.frame else '')" % (X, which)
-    t.par.font = 'Segoe UI Semibold' if bold else 'Segoe UI Light'
+    ff = next((f for f in op.Show.op('export').module.FONTS[which] if os.path.exists(f)), '')
+    t.par.fontfile = ff                                    # the export's own font files: same look
+    t.par.bold = False
     key = 'fs_title' if which == 'title' else 'fs_line'
+    t.par.fontsizexunit = 'pixels'                         # (ffmpeg's fontsize is pixels; TD defaults to points)
     t.par.fontsizex.expr = "%s.preview_geom(%r)" % (X, key)
     t.par.positionx.expr = "%s.preview_geom('x')" % X
     t.par.positiony.expr = "-%s.preview_geom(%r)" % (X, 'y_title' if which == 'title' else 'y_line')
