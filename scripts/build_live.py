@@ -463,6 +463,8 @@ rec.par.record = False
 if O.op('take_wav') is not None:
     O.op('take_wav').destroy()
 
+exec(open(project.folder + '/scripts/build_stage.py', encoding='utf-8').read(), globals())   # stage window, spout, routing, camera takes, export add-ons
+
 # ---------------------------------------------------------------- the TDlive window (header, monitor, controls)
 # Layout, top to bottom: header (status, export progress) | monitor (the preview) | controls in three rows, each
 # a set of groups. Every button is sized to the widest text it can show, then rows stretch the 'grow' buttons to
@@ -471,7 +473,7 @@ PANEL_W, MON_H, HEAD_H = 960, 540, 34
 PAD, CAP_H, BTN_H, ROW_GAP, GAP, GROUP_GAP = 12, 15, 34, 6, 6, 22
 FONT, FONT_SIZE = 'Segoe UI', 15
 BG = (0.055, 0.058, 0.07)
-CAP = {'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
+CAP = {'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SPOUT', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
        'btn_camera': 'CAMERA', 'btn_format': 'FORMAT', 'btn_take': 'TAKE', 'btn_clickv': 'CLICK',
        'btn_clickevery': 'EVERY', 'btn_ncaption': 'CAPTION', 'btn_nmap': 'HARMONIC MAP', 'btn_nnames': 'NOTE NAMES',
        'btn_ndo': 'HARMONY CIRCLES', 'btn_nphrasing': 'PHRASING', 'btn_gview': 'CAMERA', 'btn_gprot': 'TRAVELLER', 'btn_ggrid': 'GRID',
@@ -479,12 +481,12 @@ CAP = {'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo'
        'btn_gpstyle': 'PARTICLES', 'btn_gaview': 'SHOW',
        'btn_mthick': 'THICKNESS', 'btn_mpress': 'PRESSURE', 'btn_mair': 'AIR POCKETS', 'btn_mswirl': 'SWIRL',
        'btn_mhawk': 'HAWKING RADIATION', 'btn_mhole': 'BLACK HOLE SIZE'}
-GROW = {'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
+GROW = {'btn_xtitle', 'btn_xhuman', 'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
         'btn_nnames', 'btn_ndo', 'btn_nphrasing'}
 ROWS = [   # groups of buttons per row
     [['btn_chart', 'btn_key', 'btn_tempo_down', 'btn_tempo', 'btn_tempo_up', 'btn_meter'], ['btn_rehearse', 'btn_record']],
     [['btn_mode', 'btn_me', 'btn_camera', 'btn_format'], ['btn_clickv', 'btn_clicka', 'btn_clickevery']],
-    [['btn_take', 'btn_play', 'btn_export', 'btn_delete']],
+    [['btn_take', 'btn_play', 'btn_export', 'btn_delete'], ['btn_xtitle', 'btn_xhuman'], ['btn_stage', 'btn_spout']],
     {   # the mode row: each mode lays out its own controls in the same place
         'notation': [['btn_ncaption', 'btn_nmap', 'btn_nnames', 'btn_ndo', 'btn_nphrasing']],
         'galaxy': [['btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview'],
@@ -512,6 +514,7 @@ WIDEST = {   # the widest text each button can show (sets its width)
     'btn_me': ['Negative', 'Outline', 'Tile ↖'], 'btn_camera': ['Off'], 'btn_format': ['16:9'],
     'btn_take': ['Sep 30 · 23:59', 'none'], 'btn_play': ['▶ Play', '■ Stop'],
     'btn_export': ['Export 100%', 'Exported ✓'], 'btn_delete': ['Delete?'],
+    'btn_xtitle': ['Title + line'], 'btn_xhuman': ['Inset', 'Split', 'Ghost'], 'btn_stage': ['Closed'], 'btn_spout': ['Off'],
     'btn_meter': ['7/4 2+2+3', '9/4 2+2+2+3', '4/4'],
     'btn_clickv': ['Visual'], 'btn_clicka': ['Audio'], 'btn_clickevery': ['Beat', 'Bar', 'Form'],
     'btn_ncaption': ['On', 'Off'], 'btn_nmap': ['On', 'Off'], 'btn_nnames': ['On', 'Off'],
@@ -599,6 +602,10 @@ ACTIVE = {
     'btn_gtether': ("op.Visuals.op('galaxy').par.Tether", (0.30, 0.34, 0.50)),
     'btn_gnames': ("op.Visuals.op('galaxy').par.Names", (0.30, 0.34, 0.50)),
     'btn_gcaption': ("op.Visuals.op('galaxy').par.Labels", (0.30, 0.34, 0.50)),
+    'btn_xtitle': ("op.Config.par.Exporttitle != 'off'", (0.30, 0.34, 0.50)),
+    'btn_xhuman': ("op.Config.par.Exporthuman != 'off'", (0.30, 0.34, 0.50)),
+    'btn_stage': ("op.Show.op('stage_window').isOpen and absTime.frame > 0", (0.16, 0.50, 0.30)),
+    'btn_spout': ("op.Show.par.Spout", (0.16, 0.50, 0.30)),
 }
 ARMED = {'btn_record': "op.Show.par.Armed == 'record'", 'btn_rehearse': "op.Show.par.Armed == 'rehearse'"}
 IDLE_ONLY = {'btn_meter', 'btn_chart', 'btn_key', 'btn_tempo_down', 'btn_tempo', 'btn_tempo_up', 'btn_format', 'btn_take',
@@ -728,6 +735,10 @@ LABELS = {
     'btn_gview': "{'bodycam': 'Body cam', 'follow': 'Follow', 'overview': 'Above'}.get(op.Visuals.op('galaxy').par.View.eval(), '?')",
     'btn_gtex': "op.Visuals.op('galaxy').par.Texture.eval().capitalize()",
     'btn_gmedium': "op.Visuals.op('galaxy').par.Medium.eval().capitalize()",
+    'btn_xtitle': "{'off': 'Off', 'title': 'Title', 'title_line': 'Title + line'}[op.Config.par.Exporttitle.eval()]",
+    'btn_xhuman': "op.Config.par.Exporthuman.eval().capitalize()",
+    'btn_stage': "('Open' if op.Show.op('stage_window').isOpen else 'Closed') if absTime.frame else ''",
+    'btn_spout': "'On' if op.Show.par.Spout else 'Off'",
     'btn_mthick': "op.Show.op('buttons').module.medium_label('btn_mthick')",
     'btn_mpress': "op.Show.op('buttons').module.medium_label('btn_mpress')",
     'btn_mair': "op.Show.op('buttons').module.medium_label('btn_mair')",

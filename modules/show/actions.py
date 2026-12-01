@@ -15,4 +15,8 @@ def onPulse(par):
         op.Show.op('window').par.winopen.pulse()
     elif n == 'Closewindow':
         op.Show.op('window').par.winclose.pulse()
+    elif n == 'Openstage':
+        op.Show.op('stage_window').par.winopen.pulse()
+    elif n == 'Closestage':
+        op.Show.op('stage_window').par.winclose.pulse()
     return

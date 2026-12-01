@@ -87,6 +87,14 @@ def onOffToOn(panelValue):
                'btn_gmedium': G.par.Medium}[name]
         names = list(par.menuNames)
         par.val = names[(names.index(par.eval()) + 1) % len(names)]
+    elif name in ('btn_xtitle', 'btn_xhuman'):                    # export add-ons
+        par = op.Config.par.Exporttitle if name == 'btn_xtitle' else op.Config.par.Exporthuman
+        par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
+    elif name == 'btn_stage':                                      # the visuals-only window (projector)
+        w = op.Show.op('stage_window')
+        w.par.winclose.pulse() if w.isOpen else w.par.winopen.pulse()
+    elif name == 'btn_spout':
+        S.par.Spout = not S.par.Spout.eval()
     elif name in MEDIUM_LEVELS:
         par, levels = MEDIUM_LEVELS[name]
         getattr(op.Visuals.op('galaxy').par, par).val = levels[(_level(name) + 1) % len(levels)][0]

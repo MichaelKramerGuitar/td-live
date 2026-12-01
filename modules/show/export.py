@@ -1,7 +1,9 @@
 # Export (Text DAT /project1/show/export, synced to this file).
 # Takes are Hap .mov: perfect for recording, but most players can't open them. Export turns the selected take
 # into an H.264 + AAC .mp4 in Exports/, upscaled to 1080p (1920x1080 landscape, 1080x1920 portrait), playable
-# anywhere and ready for YouTube / Instagram. Uses ffmpeg (Config > Ffmpeg, or found automatically), running in
+# anywhere and ready for YouTube / Instagram. Add-ons (Config > Export, buttons TITLE and HUMAN): the tune's title and
+# one line fading in at the start, and the camera recorded next to the take as an inset, a split or a ghost
+# (tools/exportgraph.py builds the ffmpeg graph). Uses ffmpeg (Config > Ffmpeg, or found automatically), running in
 # the background so TouchDesigner keeps going.
 import glob
 import os
@@ -47,16 +49,77 @@ def export_selected():
     os.makedirs(folder, exist_ok=True)
     portrait = 'portrait' in os.path.basename(sel)
     w, h = (1080, 1920) if portrait else (1920, 1080)
-    out = os.path.join(folder, os.path.basename(sel)[:-4] + '_%dx%d.mp4' % (w, h))
-    cmd = [ff, '-y', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-i', src,
-           '-vf', 'scale=%d:%d:flags=lanczos,format=yuv420p' % (w, h),
-           '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-profile:v', 'high',
-           '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', out]
+    graph, cwd, tag, cam = addons(sel, w, h)
+    out = os.path.join(folder, os.path.basename(sel)[:-4] + '_%dx%d%s.mp4' % (w, h, tag))
+    cmd = [ff, '-y', '-loglevel', 'error', '-nostats', '-progress', 'pipe:1', '-i', src]
+    if cam:
+        cmd += ['-i', cam]
+    cmd += ['-filter_complex', graph, '-map', '[vout]', '-map', '0:a?',
+            '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-profile:v', 'high',
+            '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', out]
     flags = 0x08000000 if os.name == 'nt' else 0     # CREATE_NO_WINDOW: no console popping up
     proc = subprocess.Popen(cmd, creationflags=flags, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                            stdin=subprocess.DEVNULL, text=True, bufsize=1)
+                            stdin=subprocess.DEVNULL, text=True, bufsize=1, cwd=cwd)
     _JOB.update(proc=proc, out=out, error='', done_at=0, dur=_duration(ff, src), pos=0.0, started=time.time())
     threading.Thread(target=_watch, args=(proc,), daemon=True).start()
+
+
+# ---------------------------------------------------------------- add-ons: the title, the human
+FONTS = {'title': ['C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/arialbd.ttf'],
+         'line': ['C:/Windows/Fonts/segoeuil.ttf', 'C:/Windows/Fonts/segoeui.ttf', 'C:/Windows/Fonts/arial.ttf']}
+
+
+def take_info(sel):
+    import json
+    try:
+        with open(os.path.join(project.folder, sel[:-4] + '.json'), encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def camera_file(sel):
+    p = os.path.join(project.folder, sel[:-4] + '_cam.mov')
+    return p if os.path.exists(p) and os.path.getsize(p) > 0 else None
+
+
+def addons(sel, w, h):
+    """-> (filtergraph, scratch folder ffmpeg runs in, file-name tag, camera file or None)."""
+    import exportgraph as eg
+    C = op.Config
+    info = take_info(sel)
+    title = C.par.Exporttitle.eval()
+    layout = C.par.Exporthuman.eval()
+    cam = camera_file(sel) if layout != 'off' else None
+    tmp = os.path.join(project.folder, 'Exports', '_addons')
+    os.makedirs(tmp, exist_ok=True)
+    if title != 'off':
+        text = C.par.Exporttitletext.eval().strip() or info.get('title') or op.Song.par.Chart.eval().replace('_', ' ').title()
+        line = C.par.Exportline.eval().strip() or info.get('composer', '')
+        if title == 'title_line' and not line:
+            title = 'title'
+        for name, txt in (('title', text), ('line', line)):
+            with open(os.path.join(tmp, name + '.txt'), 'w', encoding='utf-8') as f:
+                f.write(txt)
+            for font in FONTS[name]:
+                if os.path.exists(font):
+                    shutil.copyfile(font, os.path.join(tmp, name + '.ttf'))
+                    break
+    portrait = h > w
+    corner = C.par.Exportcorner.eval()
+    graph, _ = eg.build(w, h, layout=layout if cam else 'off', title=title, place=C.par.Exportplace.eval(),
+                        size=C.par.Exporttitlesize.eval(), seconds=C.par.Exportseconds.eval(), corner=corner,
+                        amount=None, has_camera=bool(cam))
+    tag = ('_' + layout if cam else '') + ('_titled' if title != 'off' else '')
+    return graph, tmp, tag, cam
+
+
+def addons_label():
+    """Short text for the window: what the next export adds."""
+    C = op.Config
+    t = {'off': '', 'title': 'title', 'title_line': 'title + line'}[C.par.Exporttitle.eval()]
+    hmn = C.par.Exporthuman.eval()
+    return ' + '.join(x for x in (t, hmn if hmn != 'off' else '') if x) or 'plain'
 
 
 def _duration(ff, src):

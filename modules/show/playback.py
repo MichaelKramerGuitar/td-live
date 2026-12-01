@@ -15,7 +15,8 @@ def takes():
     folder = os.path.join(project.folder, op.Config.par.Takesfolder.eval())
     files = sorted(glob.glob(os.path.join(folder, '*.mov')), key=os.path.getmtime, reverse=True)
     gone = set(trash())
-    return [r for r in (os.path.relpath(f, project.folder).replace('\\', '/') for f in files) if r not in gone]
+    return [r for r in (os.path.relpath(f, project.folder).replace('\\', '/') for f in files)
+            if r not in gone and not r.endswith('_cam.mov')]            # (the camera next to a take is not a take)
 
 
 # ---- deleting: Windows refuses to delete a movie TD still has open (TD can hold it for a while after playback),
@@ -47,7 +48,7 @@ def retry_deletes():
     left = []
     for rel in trash():
         ok = True
-        for f in (rel, rel[:-4] + '.wav'):
+        for f in (rel, rel[:-4] + '.wav', rel[:-4] + '_cam.mov', rel[:-4] + '.json'):
             path = os.path.join(project.folder, f)
             try:
                 if os.path.exists(path):

@@ -1,0 +1,108 @@
+"""Export add-ons as an ffmpeg filtergraph (pure Python: tested offline, used by modules/show/export.py).
+
+- Title: the tune's title (and optionally one line, like liner notes) fading in over the opening seconds, left
+  aligned, kept inside the safe area that Reels / Shorts cover with their own buttons when the export is 9:16.
+- Human: the camera recorded next to the take (Takes/<take>_cam.mov), framed by a layout:
+  inset (a small window in a corner), split (visuals above you in 9:16, beside you in 16:9), ghost (you faintly
+  behind the visuals, by a screen blend).
+
+Paths inside the graph are relative (title.txt, line.txt, title.ttf, line.ttf): ffmpeg runs in a scratch folder
+holding them, which avoids escaping Windows drive letters inside a filtergraph.
+"""
+
+LAYOUTS = ('off', 'inset', 'split', 'ghost')
+TITLES = ('off', 'title', 'title_line')
+PLACES = ('lower', 'upper', 'center')
+CORNERS = ('bottom_right', 'bottom_left', 'top_right', 'top_left')
+
+
+def _even(x):
+    return int(round(x / 2.0)) * 2
+
+
+def fade_alpha(seconds):
+    """drawtext alpha: in over 0.4-1.2 s, out over the last 0.8 s of `seconds` (0 = stay to the end)."""
+    a_in = "if(lt(t,0.4),0,if(lt(t,1.2),(t-0.4)/0.8,1))"
+    if not seconds:
+        return a_in
+    s = float(seconds)
+    return "if(lt(t,%.3f),%s,max(0,(%.3f-t)/0.8))" % (s - 0.8, a_in, s)
+
+
+def title_filters(w, h, place='lower', size=1.0, seconds=6.0, with_line=False, top_of=None):
+    """drawtext filters (comma-joined) for title.txt (and line.txt). `top_of`: (x, y, w, h) of the visuals'
+    area when a layout shares the frame, so the title stays over the visuals."""
+    ax, ay, aw, ah = top_of or (0, 0, w, h)
+    portrait = h > w
+    short = min(aw, ah)
+    fs_t = max(12, int(round(short * 0.065 * size)))
+    fs_l = max(10, int(round(fs_t * 0.55)))
+    gap = int(round(fs_l * 0.55))
+    block = fs_t + ((gap + fs_l) if with_line else 0)
+    mx = ax + int(round(short * 0.07))
+    if place == 'upper':
+        y0 = ay + int(round(ah * (0.12 if portrait else 0.08)))
+    elif place == 'center':
+        y0 = ay + int(round((ah - block) / 2))
+    else:                                               # lower: above the Reels/Shorts caption area in 9:16
+        y0 = ay + ah - block - int(round(ah * (0.24 if portrait and not top_of else 0.09)))
+    alpha = fade_alpha(seconds)
+    enable = (":enable='lt(t,%.3f)'" % float(seconds)) if seconds else ''
+    common = ("fontcolor=white:shadowcolor=black@0.55:shadowx=%d:shadowy=%d:expansion=none:alpha='%s'%s"
+              % (max(1, fs_t // 24), max(1, fs_t // 24), alpha, enable))
+    out = ["drawtext=fontfile=title.ttf:textfile=title.txt:fontsize=%d:x=%d:y=%d:%s" % (fs_t, mx, y0, common)]
+    if with_line:
+        out.append("drawtext=fontfile=line.ttf:textfile=line.txt:fontsize=%d:x=%d:y=%d:%s"
+                   % (fs_l, mx, y0 + fs_t + gap, common))
+    return ','.join(out)
+
+
+def build(w, h, layout='off', title='off', place='lower', size=1.0, seconds=6.0, corner='bottom_right',
+          amount=None, has_camera=False):
+    """-> (filter_complex, video label). Input 0 = the take, input 1 = its camera (when used)."""
+    layout = layout if (has_camera and layout in LAYOUTS) else 'off'
+    parts = ["[0:v]scale=%d:%d:flags=lanczos,setsar=1[v0]" % (w, h)]
+    area = None
+    cur = 'v0'
+    if layout == 'inset':
+        frac = amount if amount else 0.3
+        iw = _even(min(w, h) * frac)
+        m = _even(min(w, h) * 0.05)
+        b = max(2, _even(min(w, h) * 0.004))
+        x = ('W-w-%d' % m) if 'right' in corner else str(m)
+        y = ('H-h-%d' % (_even(h * 0.24) if (h > w and 'bottom' in corner) else m)) if 'bottom' in corner else \
+            str(_even(h * 0.12) if h > w else m)
+        parts.append("[1:v]scale=%d:-2,setsar=1,pad=iw+%d:ih+%d:%d:%d:color=white@0.7[cam]" % (iw, 2 * b, 2 * b, b, b))
+        parts.append("[v0][cam]overlay=x=%s:y=%s:eof_action=pass[v1]" % (x, y))
+        cur = 'v1'
+    elif layout == 'split':
+        share = amount if amount else 0.62               # the visuals' share of the frame
+        if h > w:
+            hv = _even(h * share)
+            hc = h - hv
+            parts.append("[v0]crop=%d:%d:0:%d[vt]" % (w, hv, (h - hv) // 2))
+            parts.append("[1:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1[cb]"
+                         % (w, hc, w, hc))
+            parts.append("[vt][cb]vstack=inputs=2:shortest=0[v1]")
+            area = (0, 0, w, hv)
+        else:
+            wv = _even(w * share)
+            wc = w - wv
+            parts.append("[v0]crop=%d:%d:%d:0[vt]" % (wv, h, (w - wv) // 2))
+            parts.append("[1:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1[cb]"
+                         % (wc, h, wc, h))
+            parts.append("[vt][cb]hstack=inputs=2:shortest=0[v1]")
+            area = (0, 0, wv, h)
+        cur = 'v1'
+    elif layout == 'ghost':
+        op_ = amount if amount else 0.25
+        parts.append("[v0]format=gbrp[va]")
+        parts.append("[1:v]scale=%d:%d:force_original_aspect_ratio=increase,crop=%d:%d,setsar=1,hue=s=0,format=gbrp[cg]"
+                     % (w, h, w, h))
+        parts.append("[va][cg]blend=all_mode=screen:all_opacity=%.3f:shortest=0:repeatlast=1[v1]" % op_)
+        cur = 'v1'
+    if title in ('title', 'title_line'):
+        parts.append("[%s]%s[v2]" % (cur, title_filters(w, h, place, size, seconds, title == 'title_line', area)))
+        cur = 'v2'
+    parts.append("[%s]format=yuv420p[vout]" % cur)
+    return ';'.join(parts), 'vout'

@@ -138,10 +138,39 @@ def toggle():
         stop()
 
 
+def _camera_ok():
+    c = op.Sources.op('camera')
+    want = hasattr(op.Config.par, 'Recordcamera') and bool(op.Config.par.Recordcamera.eval())
+    return want and c is not None and c.width > 32 and not c.errors()
+
+
+def _take_info(name):
+    # Takes/<take>.json: what was played, for the export's title (tune first) and for the log.
+    import json
+    try:
+        ch = op.Song.op('engine').module.song().chart
+    except Exception:
+        ch = {}
+    info = {'title': (ch or {}).get('title', ''), 'composer': (ch or {}).get('composer', ''),
+            'chart': op.Song.par.Chart.eval(), 'key': op.Song.par.Key.eval(), 'tempo': op.Song.par.Tempo.eval(),
+            'meter': op.Song.par.Meter.eval() if hasattr(op.Song.par, 'Meter') else '',
+            'mode': S().par.Mode.eval(), 'format': op.Config.par.Preset.eval(),
+            'camera': name[:-4] + '_cam.mov' if _camera_ok() else ''}
+    try:
+        with open(os.path.join(project.folder, name[:-4] + '.json'), 'w', encoding='utf-8') as f:
+            json.dump(info, f, indent=1)
+    except OSError:
+        pass
+    return info
+
+
 def _record(on):
     rec = op.Output.op('recorder')
+    crec = op.Output.op('cam_recorder')
     if not on:
         rec.par.record = False
+        if crec is not None:
+            crec.par.record = False
         return
     folder = os.path.join(project.folder, op.Config.par.Takesfolder.eval())
     os.makedirs(folder, exist_ok=True)
@@ -150,7 +179,16 @@ def _record(on):
     name = '%s/%s_%s_%s.mov' % (op.Config.par.Takesfolder.eval(), stamp, mode, op.Config.par.Preset.eval())
     rec.par.file = name                       # name the take FIRST ...
     S().store('lasttake', name)
-    later(lambda: setattr(op.Output.op('recorder').par, 'record', True), 1)   # ... then start (never overwrites)
+    info = _take_info(name)
+    cam = info['camera'] and crec is not None
+    if cam:
+        crec.par.file = info['camera']
+
+    def go():
+        op.Output.op('recorder').par.record = True
+        if cam:
+            op.Output.op('cam_recorder').par.record = True        # same frame as the take
+    later(go, 1)                              # ... then start (never overwrites)
 
 
 def _clock(secs):
