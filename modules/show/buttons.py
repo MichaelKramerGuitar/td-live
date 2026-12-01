@@ -93,8 +93,8 @@ def onOffToOn(panelValue):
     elif name == 'btn_stage':                                      # the visuals-only window (projector)
         w = op.Show.op('stage_window')
         w.par.winclose.pulse() if w.isOpen else w.par.winopen.pulse()
-    elif name == 'btn_spout':
-        S.par.Spout = not S.par.Spout.eval()
+    elif name == 'btn_spout':                                      # share the visuals: off / NDI / Spout
+        S.par.Share.menuIndex = (S.par.Share.menuIndex + 1) % len(S.par.Share.menuNames)
     elif name in MEDIUM_LEVELS:
         par, levels = MEDIUM_LEVELS[name]
         getattr(op.Visuals.op('galaxy').par, par).val = levels[(_level(name) + 1) % len(levels)][0]

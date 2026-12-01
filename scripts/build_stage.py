@@ -1,7 +1,7 @@
 # Build the stage outputs (run by build_live.py, which provides ensure/page/has/menu_name_for_label/REPORT).
 #   stage window .. the visuals only (output/final: what gets recorded), no buttons, no status, no click dot, on a
 #                   display of its own (the projector). One display only: a framed window, to check it.
-#   spout ......... output/final sent to other programs (OBS: "Spout2 Capture" source, sender "TDlive").
+#   share ......... output/final sent to other programs, by NDI (with the guitar) or Spout, sender "TDlive".
 #   audio routing . Config > Audio Routing: the guitar inputs and where the click / take playback come out.
 #   camera take ... the camera recorded next to every take (Takes/<take>_cam.mov), for the export's Human layouts.
 P = op('/project1')
@@ -16,11 +16,18 @@ if not has(SH, 'Stagedisplay'):
     pg.appendPulse('Openstage', label='Open Stage Window (visuals only)')
     pg.appendPulse('Closestage', label='Close Stage Window')
     pg.appendInt('Stagedisplay', label='Stage Display (0 = this screen, 1 = the projector...)')
-    pg.appendToggle('Spout', label='Spout Out (send the visuals to OBS etc.)')
-    pg.appendStr('Spoutname', label='Spout Sender Name')
     SH.par.Stagedisplay = 1
-    SH.par.Spout = False
-    SH.par.Spoutname = 'TDlive'
+if has(SH, 'Spout'):                                     # (first try, 2026-12-01: a toggle; now Share)
+    SH.par.Spout.destroy()
+if not has(SH, 'Share'):
+    pg = page(SH, 'Stage')
+    pg.appendMenu('Share', label='Share the Visuals (to OBS etc.)')
+    if not has(SH, 'Spoutname'):
+        pg.appendStr('Spoutname', label='Sender Name')
+        SH.par.Spoutname = 'TDlive'
+SH.par.Share.menuNames = ['off', 'ndi', 'spout']
+SH.par.Share.menuLabels = ['Off', 'NDI (works on this laptop; OBS: DistroAV plugin)',
+                           'Spout (OBS: Spout2 plugin; failed on this GPU 2026-12-01)']
 
 if not has(C, 'Clickouts'):
     pg = page(C, 'Audio Routing')
@@ -74,8 +81,14 @@ swin.par.cursorvisible = 'cursoronmove'
 sp = ensure(O, syphonspoutoutTOP, 'spout_out', 650, 150)
 sp.inputConnectors[0].connect(O.op('final'))
 sp.par.sendername.expr = 'op.Show.par.Spoutname'
-sp.par.active.expr = 'op.Show.par.Spout'
-REPORT['spout'] = sp.errors() or 'ok'
+sp.par.active.expr = "op.Show.par.Share == 'spout'"
+nd = ensure(O, ndioutTOP, 'ndi_out', 650, 225)          # NDI: works where Spout can't share the GPU texture
+nd.inputConnectors[0].connect(O.op('final'))
+nd.par.name.expr = 'op.Show.par.Spoutname'
+nd.par.active.expr = "op.Show.par.Share == 'ndi'"
+if hasattr(nd.par, 'audiochop'):
+    nd.par.audiochop = op.Sources.op('audio_out').path     # the guitar, so OBS gets picture and sound together
+REPORT['share'] = [sp.errors(), nd.errors()]
 
 # ---------------------------------------------------------------- the camera, recorded next to each take
 if O.op('cam_take') is not None and O.op('cam_take').OPType != 'nullTOP':
