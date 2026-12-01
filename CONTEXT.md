@@ -246,3 +246,5 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - **2026-12-01 — session 8b.** Michael couldn't see TITLE / HUMAN do anything (they only apply at Export): added
   a preview in the window's monitor (output/addon_view GLSL over monitor_source, mirroring exportgraph; title Text
   TOPs use the export's font files with sizes in pixels, geometry from `exportgraph.title_layout`). Never recorded.
+- **2026-12-01 — release live-07 (Stage and Share).** Saved .toe with the add-on preview. Next idea (Michael):
+  filters / looks for the Split and Inset camera shots.
