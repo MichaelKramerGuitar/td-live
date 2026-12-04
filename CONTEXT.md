@@ -278,3 +278,8 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   the end, and skipped syllables are filled in (Reciter.filled). In Recitation (take info mode, or the window's
   mode for the preview) the export puts the title in the clear area left of the neck (size cut to fit) and the inset
   right of it (`recitation.free_areas`, `exportgraph.inset_box`); the preview takes the inset rectangle from Python.
+- **2026-12-04 — session 9f (branch `recitation`).** Double births (3-5%, Sensitivity didn't help): a second
+  high-frequency transient 70-120 ms after the pick (the nylon string snapping back, a buzz). attacks.py now
+  re-arms only after the click's energy falls to 30% of its peak, needs a new attack to lift the level 1.25x over
+  what's ringing, and guards 110 ms (REPEAT GUARD: Short / Normal / Long / Longest). Synthetic: snaps up to ~2/3 of
+  the pick's strength ignored at any delay; 8ths at 160/200/240 bpm all counted.
