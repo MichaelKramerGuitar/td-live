@@ -25,6 +25,23 @@ One syllable per attack, with forgiveness for a live instrument:
   attack at the end of a phrase is absorbed);
 - nudge forward / back from a key or the pedal.
 
+## A suggested rhythm (Guided)
+
+A recitation can carry the rhythm it's spoken in, colla voce: the guitar's attacks are the voice, the tempo is
+yours. Michael's notation for "A Good Life" (27 notes, 4/4):
+
+```yaml
+rhythm: q q q q | h q q | q q q q | q q q q | q q q q | q q q q | h h | hr h | w
+meter: 4
+```
+
+`w h q e s` whole .. sixteenth, `.` dotted, `r` a rest, `~` a fermata, `|` a bar line (bars are checked against
+`meter`). With RHYTHM = Guided the Reciter follows the tempo from the last few gaps (the median of gap / notated
+length), so rubato, accelerando and ritardando are fine; an attack under 40% of the expected gap is a double and
+ignored (however loud); a gap that fits two notes (within ~18%) and clearly not one catches up the missed one;
+rests and fermatas (the half rest after "we") are free: any length, and nothing is learned or caught up across
+them. Free = attacks only (the earlier behaviour). Word mode adds up the notes of each word.
+
 ## The shape: calligram (the default for "A Good Life")
 
 The text itself is the guitar: the recitation's lines fill the outline of the Loog Mini, upright for 9:16, reading

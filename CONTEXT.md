@@ -283,3 +283,9 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   re-arms only after the click's energy falls to 30% of its peak, needs a new attack to lift the level 1.25x over
   what's ringing, and guards 110 ms (REPEAT GUARD: Short / Normal / Long / Longest). Synthetic: snaps up to ~2/3 of
   the pick's strength ignored at any delay; 8ths at 160/200/240 bpm all counted.
+- **2026-12-04 — session 9g (branch `recitation`).** Michael's idea: suggest the rhythm, colla voce. Recitation
+  files take `rhythm:` in his notation (w h q e s . r ~ |) + `meter`; Reciter Guided mode: tempo from recent gaps
+  (rubato OK), early attacks (< 40% of the expected gap) are doubles, a gap fitting two notes catches up one,
+  rests/fermatas free; word mode inside the Reciter. RHYTHM button (Guided / Free). In TouchDesigner: 36 test
+  attacks (9 doubles, drifting tempo, a held fermata) -> exactly the 27 syllables. 62 tests. Note: the device
+  bridge reset mid-pull once; a pull needs delete permission again after a reset.
