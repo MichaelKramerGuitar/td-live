@@ -25,6 +25,32 @@ One syllable per attack, with forgiveness for a live instrument:
   attack at the end of a phrase is absorbed);
 - nudge forward / back from a key or the pedal.
 
+## The shape: guitar (the default for "A Good Life")
+
+The text lies on the strings of a 3D Loog Mini (Michael's "Db guitar": mint creme, white pickguard; 3 strings
+G B E, 390 mm scale, 15 frets, 3-in-line white tuners). Breath k runs along string k % 3 in section k // 3 of the
+strings' length, so breaths 1-3 lie over the body and 4-6 climb the neck: the sentence travels toward the
+headstock. When the last syllable lands, the headstock opens into a flower with a petal in every colour played,
+and the tuners light up. The camera follows the words up the neck, then pulls back. More models later (the
+Heritage 535, Michael's main box: six strings, a 335 shape). `tools/recitation.py` `guitar_layout`, `GUITARS`.
+
+![guitar, offline prototype](img/recitation_guitar_sheet.png)
+
+*The camera on the body after breaths 1 and 3, climbing the neck, "gone." and the bloom, the pull-back.*
+
+## A syllable's life: attack, sustain, release
+
+An attack gives birth to the next syllable: big and bright with a ring, its string vibrating hard. While the note
+sustains it glows, a little larger, and the string keeps moving with the envelope. On release it settles into
+place at its resting colour and the string goes still.
+
+![attack, sustain, release](img/recitation_guitar_asr.png)
+
+The audio engine for this (to build in TouchDesigner): a guitar attack detector (a jump in high-frequency energy
+over a level threshold, so slides and hammer-ons don't count as new syllables, and fast 8th-note lines still do),
+and an envelope follower for sustain and release. What one attack births is a setting: Syllable (default) or Word.
+The page-turner pedal stays only as a manual correction.
+
 ## The shape: grow
 
 A stem grows up the middle; each breath is a leaf-line on alternate sides, tilted up and away from the stem and
@@ -39,8 +65,8 @@ view with the text still to come shown faintly. Fake attacks, palette colours.*
 
 ## Next
 
-1. The TDlive mode: Mode = Recitation, a Recitation menu like Chart, attacks from the existing note onsets, the
-   plant drawn live (GPU text + stem + leaves), Reveal / Rehearsal (ghost text) views.
+1. The TDlive mode: Mode = Recitation, a Recitation menu like Chart, the attack detector + envelope follower, the
+   guitar (and the plant) drawn live in 3D with the camera following the words, Reveal / Rehearsal (ghost text).
 2. Interject: a key / the pedal drops the recitation over any mode's visuals, then hands back.
 3. More shapes (concrete poetry per text), more modes (Accent: stressed syllables only), the two slips of paper as a
    two-voice recitation (low strings / high strings).

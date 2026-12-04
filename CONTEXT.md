@@ -254,3 +254,9 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   pyphen + cmudict, Reciter with double-trigger / breath-resync / nudge), the "grow" layout (stem + alternating
   leaf-lines + bloom, rows fill the frame's aspect), scripts/proto_recitation.py (stills in docs/img), first
   recitation recitations/good_life.yaml (after Nate Soares). 46 tests. Next: the TDlive mode itself.
+- **2026-12-04 — session 9b (branch `recitation`).** Michael: the shape should be a 3D guitar with the headstock as
+  the bloom, and attacks (ASR) should give birth to the words. Chose the Loog Mini (his "Db guitar", 3 strings
+  G B E, real proportions): breaths climb the 3 strings over the body then up the neck; the headstock blooms in the
+  played colours. scripts/proto_guitar.py (perspective camera following the words, text warped onto the guitar,
+  attack / sustain / release of one syllable with the string vibrating). Audio engine designed (attack detector +
+  envelope follower; Syllable / Word), not built yet. 47 tests.

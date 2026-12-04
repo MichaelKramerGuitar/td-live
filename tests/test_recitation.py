@@ -80,3 +80,17 @@ def test_propose_drafts_the_notation():
     except ImportError:
         return
     assert d.startswith('LIV-ing a GOOD LIFE') and "WOULD-n't" in d
+
+
+def test_guitar_layout_climbs_the_strings():
+    r = good_life()
+    meas = lambda text, stressed: (0.6 * len(text) * (1.3 if stressed else 1.0), 1.3 if stressed else 1.0)
+    lay = rc.guitar_layout(r['atoms'], meas, 'loog_mini')
+    first = {}
+    for a in r['atoms']:
+        first.setdefault(a['phrase'], lay['syl'][a['i']])
+    assert [first[p]['string'] for p in range(6)] == [0, 1, 2, 0, 1, 2]      # G B E, then G B E up the neck
+    assert all(first[p]['xa'] < first[p + 3]['xa'] for p in range(3))       # breaths 4-6 nearer the headstock
+    for a in r['atoms']:                                                     # every syllable stays on the strings
+        s = lay['syl'][a['i']]
+        assert 0 < s['xa'] < s['xb'] < lay['guitar']['scale']

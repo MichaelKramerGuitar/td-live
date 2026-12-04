@@ -209,3 +209,53 @@ def grow_layout(atoms, measure, tilt=14.0, row=4.2, pad=0.6, aspect=None):
         lines.append((x0, y0, x1, y1, sx, sy))
     top = (0.0, (len(phrases) - 1) * row + 3.4)
     return {'syl': syl, 'nodes': nodes, 'lines': lines, 'top': top, 'base': (0.0, -1.2)}
+
+
+# ---------------------------------------------------------------- the shape: guitar (the text climbs the strings)
+GUITARS = {
+    # Loog Mini acoustic (Michael's "Db guitar": mint creme, white pickguard): 3 strings G B E, 390 mm scale,
+    # 15 frets, 565 x 176.5 mm, 3-in-line white tuners. Millimetres; x from the bridge saddle toward the headstock.
+    'loog_mini': {'strings': ['G', 'B', 'E'], 'scale': 390.0, 'frets': 15, 'length': 565.0, 'width': 176.5,
+                  'colour': 'Db', 'spacing_bridge': 17.0, 'spacing_nut': 11.0, 'neck_joint': 168.0,
+                  'body_start': -70.0, 'headstock': 80.0, 'tuners': 3},
+}
+
+
+def guitar_layout(atoms, measure, model='loog_mini', fill=0.9):
+    """Where each syllable sits on the guitar: breath k runs along string k % strings, in section k // strings of
+    the strings' length (bridge -> nut), so the sentence climbs toward the headstock. Each syllable lies flat on
+    the guitar just above its string, read toward the headstock. Returns dict(syl=[per atom: string, xa, xb,
+    y (baseline, mm across the neck, + toward the low string's side), h (text height, mm)], guitar=model)."""
+    g = GUITARS[model]
+    S = len(g['strings'])
+    L = g['scale']
+    phrases = sorted({a['phrase'] for a in atoms})
+    sections = -(-len(phrases) // S)
+    lo, hi = 8.0, L - 6.0
+    sp = measure(' ', False)[0]
+
+    def spacing(x):
+        return g['spacing_bridge'] + (g['spacing_nut'] - g['spacing_bridge']) * x / L
+
+    def string_y(s, x):                    # s = 0 is the lowest string (G), drawn on the top side (+y)
+        return ((S - 1) / 2.0 - s) * spacing(x)
+
+    syl = [None] * len(atoms)
+    for k, p in enumerate(phrases):
+        s, sec = k % S, k // S
+        xa0 = lo + (hi - lo) * sec / sections
+        xb0 = lo + (hi - lo) * (sec + 1) / sections
+        ph = [a for a in atoms if a['phrase'] == p]
+        ems = [(a, (sp if (a['word_start'] and a is not ph[0]) else 0.0)) + measure(a['text'], a['stress'])
+               for a in ph]
+        total = sum(g_ + w for _, g_, w, _ in ems)
+        mid = (xa0 + xb0) / 2
+        em = min(0.62 * spacing(mid), (xb0 - xa0) * fill / total)     # mm per em: fit the lane and the section
+        x = xa0 + ((xb0 - xa0) - total * em) / 2
+        for a, g_, w, h in ems:
+            x += g_ * em
+            xa, xb = x, x + w * em
+            yb = string_y(s, (xa + xb) / 2) + 0.12 * spacing((xa + xb) / 2)
+            syl[a['i']] = {'string': s, 'xa': xa, 'xb': xb, 'y': yb, 'h': h * em, 'phrase': p, 'em': em}
+            x = xb
+    return {'syl': syl, 'guitar': g, 'model': model, 'string_y': string_y}
