@@ -248,3 +248,9 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   TOPs use the export's font files with sizes in pixels, geometry from `exportgraph.title_layout`). Never recorded.
 - **2026-12-01 — release live-07 (Stage and Share).** Saved .toe with the add-on preview. Next idea (Michael):
   filters / looks for the Split and Inset camera shots.
+- **2026-12-04 — session 9 (branch `recitation`).** Recitation mode, from Michael's write-up (project doc
+  recitation/RECITATION.md): a text spoken by the guitar, a syllable per attack. Built offline: the recitation
+  format (one-line syllable notation with stress and breaths), tools/recitation.py (parse, check, propose via
+  pyphen + cmudict, Reciter with double-trigger / breath-resync / nudge), the "grow" layout (stem + alternating
+  leaf-lines + bloom, rows fill the frame's aspect), scripts/proto_recitation.py (stills in docs/img), first
+  recitation recitations/good_life.yaml (after Nate Soares). 46 tests. Next: the TDlive mode itself.
