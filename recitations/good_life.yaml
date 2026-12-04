@@ -1,0 +1,22 @@
+# A recitation: a text the guitar speaks, syllable by syllable (TDlive Recitation mode).
+schema: tdlive-recitation/0.1
+id: good_life
+title: A Good Life
+author: after Nate Soares
+source: >-
+  Nate Soares (co-author, with Eliezer Yudkowsky, of "If Anyone Builds It, Everyone Dies"), answering "What does
+  living a good life mean to you?" at the end of an interview (youtu.be/RYn8d5hmKgw). He says "try"; Michael
+  recites "strive".
+text: Living a good life is to strive to fill the world with all that human stuff that wouldn't be there if we were gone.
+# - splits syllables, space splits words, | is a breath; UPPERCASE = stressed (as Michael says it).
+syllables: LIV-ing a GOOD LIFE | is to STRIVE | to FILL the WORLD | with ALL that HU-man STUFF | that WOULD-n't be THERE | if WE were GONE
+shape: grow         # how it unfolds on screen (grow = a plant: the sentence is the stem, each breath a branch)
+cohort:             # where it sits in Michael's index (his words, from the Recitation Mode write-up)
+  - >-
+    Iain McGilchrist, "The Matter with Things", "The Master and His Emissary": value as an ontological primitive
+    (with spacetime and matter/energy); process philosophy, a constant unfolding; the self at once intimate with
+    all that is and alone.
+  - Conversations between Marc Gafni, Zak Stein and McGilchrist.
+  - >-
+    Rabbi Simcha Bunim of Przysucha's two slips of paper, one in each pocket ("The world was created for me." /
+    "I am but dust and ashes.") - a candidate second recitation, in two voices.

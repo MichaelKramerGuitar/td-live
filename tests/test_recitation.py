@@ -1,0 +1,82 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
+import recitation as rc  # noqa: E402
+
+
+def good_life():
+    return rc.load('good_life')
+
+
+def play(r, phrase_lengths, eighth=0.25, breath=0.8, drop=(), double=()):
+    """Fake attacks: 8th notes, a breath between phrases; drop / double the attacks at these indices."""
+    t, k, events = 0.0, 0, []
+    for n in phrase_lengths:
+        for _ in range(n):
+            if k not in drop:
+                events.append(t)
+                if k in double:
+                    events.append(t + 0.03)
+            t += eighth
+            k += 1
+        t += breath
+    rec = rc.Reciter(r['atoms'])
+    for e in events:
+        rec.onset(e)
+    return rec
+
+
+def lengths(r):
+    out = {}
+    for a in r['atoms']:
+        out[a['phrase']] = out.get(a['phrase'], 0) + 1
+    return [out[p] for p in sorted(out)]
+
+
+def test_file_is_clean():
+    r = good_life()
+    assert rc.check(r) == []
+    assert len(r['atoms']) == 27
+    assert lengths(r) == [5, 3, 4, 6, 5, 4]
+    shown = ' '.join(a['text'] for a in r['atoms'])
+    assert shown.startswith('Liv ing a good life') and shown.endswith("would n't be there if we were gone.")
+    assert [a['text'] for a in r['atoms'] if a['stress']][:4] == ['Liv', 'good', 'life', 'strive']
+
+
+def test_clean_performance():
+    r = good_life()
+    rec = play(r, lengths(r))
+    assert rec.done and [e[1] for e in rec.log] == list(range(27))
+
+
+def test_double_trigger_counts_once():
+    r = good_life()
+    rec = play(r, lengths(r), double={3, 10})
+    assert rec.done and len(rec.log) == 27
+
+
+def test_missed_attack_resyncs_at_the_breath():
+    r = good_life()
+    rec = play(r, lengths(r), drop={7})               # the last syllable of "is to STRIVE"
+    assert rec.done                                   # the breath after it caught us up
+    assert 7 not in [e[1] for e in rec.log]
+
+
+def test_nudge():
+    r = good_life()
+    rec = rc.Reciter(r['atoms'])
+    rec.onset(0.0)
+    rec.nudge(+2)
+    assert rec.onset(0.3) == 3
+    rec.nudge(-1)
+    assert rec.pos == 3
+
+
+def test_propose_drafts_the_notation():
+    r = good_life()
+    try:
+        d = rc.propose(r['text'])
+    except ImportError:
+        return
+    assert d.startswith('LIV-ing a GOOD LIFE') and "WOULD-n't" in d
