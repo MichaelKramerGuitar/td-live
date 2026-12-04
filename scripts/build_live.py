@@ -508,7 +508,7 @@ for _row in ROWS:
                 for _b in _g:
                     MODE_ONLY[_b] = _mode
 WIDEST = {   # the widest text each button can show (sets its width)
-    'btn_rtext': ['A Good Life xxxxxxx'], 'btn_rview': ['Rehearsal'], 'btn_rbirth': ['Syllable'], 'btn_rflow': ['Down', 'Up'],
+    'btn_rtext': ['A Good Life xx'], 'btn_rview': ['Rehearsal'], 'btn_rbirth': ['Syllable'], 'btn_rflow': ['Down', 'Up'],
     'btn_rrhythm': ['Guided'], 'btn_rsens': ['Normal'], 'btn_rguard': ['Longest'], 'btn_rrestart': ['Restart'],
     'btn_chart': list(op.Song.par.Chart.menuLabels) or ['no chart'],
     'btn_key': ['Gb (chart)', 'C#'],
@@ -739,7 +739,7 @@ LABELS = {
     'btn_gview': "{'bodycam': 'Body cam', 'follow': 'Follow', 'overview': 'Above'}.get(op.Visuals.op('galaxy').par.View.eval(), '?')",
     'btn_gtex': "op.Visuals.op('galaxy').par.Texture.eval().capitalize()",
     'btn_gmedium': "op.Visuals.op('galaxy').par.Medium.eval().capitalize()",
-    'btn_rtext': "op.Visuals.op('recitation').par.Recitation.menuLabels[op.Visuals.op('recitation').par.Recitation.menuIndex][:20] if op.Visuals.op('recitation').par.Recitation.menuLabels else ''",
+    'btn_rtext': "op.Visuals.op('recitation').par.Recitation.menuLabels[op.Visuals.op('recitation').par.Recitation.menuIndex][:14] if op.Visuals.op('recitation').par.Recitation.menuLabels else ''",
     'btn_rview': "op.Visuals.op('recitation').par.View.eval().capitalize()",
     'btn_rbirth': "op.Visuals.op('recitation').par.Births.eval().capitalize()",
     'btn_rflow': "op.Visuals.op('recitation').par.Flow.eval().capitalize()",
