@@ -94,3 +94,19 @@ def test_guitar_layout_climbs_the_strings():
     for a in r['atoms']:                                                     # every syllable stays on the strings
         s = lay['syl'][a['i']]
         assert 0 < s['xa'] < s['xb'] < lay['guitar']['scale']
+
+
+def test_calligram_fills_the_guitar():
+    r = good_life()
+    meas = lambda text, stressed: (0.6 * len(text) * (1.3 if stressed else 1.0), 1.3 if stressed else 1.0)
+    shape = rc.loog_silhouette()
+    for flow in ('down', 'up'):
+        em = rc.fit_calligram(r['atoms'], meas, shape, flow)
+        placed, ok = rc.calligram_layout(r['atoms'], meas, shape, em, flow)
+        assert ok and all(p is not None for p in placed)
+        assert not rc.calligram_layout(r['atoms'], meas, shape, em * 1.15, flow)[1]     # the largest size that fits
+        for a, p in zip(r['atoms'], placed):                    # inside the outline, clear of the soundhole
+            slack = rc.OVERHANG * p['w'] + 1e-6                 # a lone syllable may overhang the faint outline
+            assert any(x0 - slack <= p['x'] and p['x'] + p['w'] <= x1 + slack for x0, x1 in shape['spans'](*p['band']))
+    down = rc.calligram_layout(r['atoms'], meas, shape, rc.fit_calligram(r['atoms'], meas, shape, 'down'), 'down')[0]
+    assert down[0]['y'] > down[-1]['y']                          # down: "Living" at the top, "gone." at the bottom

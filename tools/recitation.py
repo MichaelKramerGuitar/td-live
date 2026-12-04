@@ -259,3 +259,118 @@ def guitar_layout(atoms, measure, model='loog_mini', fill=0.9):
             syl[a['i']] = {'string': s, 'xa': xa, 'xb': xb, 'y': yb, 'h': h * em, 'phrase': p, 'em': em}
             x = xb
     return {'syl': syl, 'guitar': g, 'model': model, 'string_y': string_y}
+
+
+# ---------------------------------------------------------------- the shape: calligram (the text IS the guitar)
+def loog_silhouette(stretch=1.7, neck_stretch=2.2):
+    """The Loog Mini's outline, upright, as horizontal spans: millimetres, x = 0 on the centre line, y up from the
+    tail of the body to the nut. `stretch` widens the body (looseness, so lines are long enough to read);
+    `neck_stretch` widens the neck the same way. Returns dict(spans(y0, y1) -> [(x0, x1)], hole (cx, cy, r),
+    strings [x...], top (nut y), body_top, head (cx, cy, r) for the colour wheel)."""
+    import math
+    g = GUITARS['loog_mini']
+    body_len = g['neck_joint'] - g['body_start'] + 6          # 244 mm
+    w = g['width'] * stretch
+    # two bouts as ellipses (stretched across, so the lines are long enough to read): the lower one from the tail,
+    # the upper one up to the neck joint, meeting at a waist
+    al, au = 0.31 * body_len, 0.25 * body_len
+    bouts = [(al, w / 2, al), (body_len - au, w / 2 * 0.80, au)]      # (centre y, half width, half height)
+    neck_w = 44.0 * neck_stretch
+    nut = body_len + (g['scale'] - g['neck_joint'])           # the neck above the body, to the nut
+
+    def half(y):
+        if y < 0 or y > nut:
+            return 0.0
+        hs = [b * math.sqrt(max(0.0, 1 - ((y - c) / a) ** 2)) for c, b, a in bouts]
+        body = max(hs)
+        if body > 0:
+            k = 0.05                                           # smooth union of the bouts: a soft waist
+            body = min(w / 2, k * w * math.log(sum(math.exp(v / (w * k)) for v in hs)))
+            body = max(body, max(hs))
+        return max(body if y <= body_len else 0.0, neck_w / 2 if y >= body_len - 2 * au else 0.0)
+
+    hole = (0.0, body_len - au * 0.95, 26.0 * stretch * 0.95)
+
+    def spans(y0, y1):
+        h = min(half(y0 + (y1 - y0) * t) for t in (0.0, 0.25, 0.5, 0.75, 1.0))
+        if h <= 0:
+            return []
+        out = [(-h, h)]
+        cx, cy, r = hole
+        yy = min(max(cy, y0), y1)                              # the hole's widest point inside the band
+        if abs(yy - cy) < r:
+            c = math.sqrt(r * r - (yy - cy) ** 2) + 4.0
+            out = [(a, b) for a, b in ((-h, cx - c), (cx + c, h)) if b - a > 8.0]
+        return out
+
+    S = len(g['strings'])
+    sp = 11.0 * neck_stretch
+    return {'spans': spans, 'half': half, 'hole': hole, 'top': nut, 'body_top': body_len,
+            'strings': [((S - 1) / 2.0 - s) * sp for s in range(S)],
+            'head': (0.0, nut + 0.55 * neck_w + 30.0, 0.55 * neck_w + 22.0)}
+
+
+OVERHANG = 0.15        # a lone syllable may cross the (faint) outline by this share of its width
+
+
+def calligram_layout(atoms, measure, shape, em, flow='up', lead=1.32, margin=6.0):
+    """Lines of the recitation filling the shape at `em` mm per em (lines read left to right; `flow` 'up' stacks
+    them from the tail toward the nut, 'down' from the nut toward the tail). Words break between syllables, with a
+    hyphen. Returns (placed, fits): placed = per atom dict(x, y (baseline), text (with a hyphen when broken), line)
+    or None when it ran out of room; fits = whether every syllable found room."""
+    lh = lead * em * 1.3                                       # room for stressed (1.3x) syllables
+    y = margin if flow == 'up' else shape['top'] - margin - lh
+    placed = [None] * len(atoms)
+    i, line = 0, 0
+    sp = measure(' ', False)[0] * em
+    hy = measure('-', False)[0] * em
+    while i < len(atoms):
+        if (flow == 'up' and y + lh > shape['top'] - margin) or (flow == 'down' and y < margin):
+            return placed, False
+        for (x0, x1) in shape['spans'](y, y + lh):
+            row = []
+            x = 0.0
+            while i < len(atoms):
+                a = atoms[i]
+                gap = sp if (a['word_start'] and row) else 0.0
+                w = measure(a['text'], a['stress'])[0] * em
+                cont = i + 1 < len(atoms) and not atoms[i + 1]['word_start']
+                need = gap + w + (hy if cont else 0.0)
+                if x + need > (x1 - x0) and row:
+                    break
+                if x + need > (x1 - x0) and (x1 - x0) < (1.0 - OVERHANG) * w:
+                    break                                      # too narrow even for this syllable: the next span
+                row.append([a, x + gap, w])
+                x += gap + w
+                i += 1
+            if not row:
+                continue
+            free = (x1 - x0) - x
+            gaps = [k for k, (a, _, _) in enumerate(row) if k and a['word_start']]
+            if gaps and free / len(gaps) < 2.2 * sp and i < len(atoms):
+                for k, r in enumerate(row):                    # justify: the shape's edge stays crisp
+                    r[1] += free * sum(1 for g in gaps if g <= k) / len(gaps)
+                off = 0.0
+            else:
+                off = free / 2                                 # centre a short line
+            for k, (a, xo, w) in enumerate(row):
+                text = a['text']
+                last = k == len(row) - 1
+                if last and i < len(atoms) and not atoms[i]['word_start']:
+                    text += '-'
+                placed[a['i']] = {'x': x0 + off + xo, 'y': y + 0.18 * lh, 'text': text, 'line': line, 'w': w,
+                                  'band': (y, y + lh)}
+        y = y + lh if flow == 'up' else y - lh
+        line += 1
+    return placed, True
+
+
+def fit_calligram(atoms, measure, shape, flow='up', lo=2.0, hi=60.0):
+    """The largest em (mm) at which the whole recitation fits the shape."""
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if calligram_layout(atoms, measure, shape, mid, flow)[1]:
+            lo = mid
+        else:
+            hi = mid
+    return lo

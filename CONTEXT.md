@@ -260,3 +260,8 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   played colours. scripts/proto_guitar.py (perspective camera following the words, text warped onto the guitar,
   attack / sustain / release of one syllable with the string vibrating). Audio engine designed (attack detector +
   envelope follower; Syllable / Word), not built yet. 47 tests.
+- **2026-12-04 — session 9c (branch `recitation`).** Michael meant the TEXT shaped like a guitar: shape
+  `calligram` (now the default): the lines fill the Loog's outline (waisted body of two elliptical bouts, stretched
+  across; neck; soundhole as negative space), fitted to the largest font size, words breaking between syllables;
+  the headstock is a colour wheel gaining a wedge per syllable; flow down (reads as a poem) or up. A lone syllable
+  may overhang the faint outline by 15% (strict fitting left the body sparse). scripts/proto_calligram.py. 48 tests.

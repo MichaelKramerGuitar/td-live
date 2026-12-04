@@ -25,7 +25,23 @@ One syllable per attack, with forgiveness for a live instrument:
   attack at the end of a phrase is absorbed);
 - nudge forward / back from a key or the pedal.
 
-## The shape: guitar (the default for "A Good Life")
+## The shape: calligram (the default for "A Good Life")
+
+The text itself is the guitar: the recitation's lines fill the outline of the Loog Mini, upright for 9:16, reading
+left to right. The body's long lines part around the soundhole (a ring of empty space); the neck narrows to a word or
+two per line; words break between syllables with a hyphen. The font size is the largest at which every syllable
+fits. The headstock is a colour wheel with a wedge per syllable, filled in the note's colour as each one is spoken,
+complete (and glowing) at the last. Three faint strings run through the words; the newest syllable's string
+vibrates with the note. `flow: down` (default) reads as a poem from the headstock down ("Living a good life is to
+strive to fill the world" up the neck, "...that wouldn't be there if we were gone." at the bottom of the body);
+`flow: up` grows from the body toward the headstock. The outline is drawn faintly and is a body-width "loose" Loog
+(stretched across so the lines are long enough to read). `loog_silhouette`, `calligram_layout`, `fit_calligram`.
+
+![calligram, offline prototype](img/recitation_calligram_sheet.png)
+
+*Flow up after breaths 2 and 4 (a string vibrating), up finished, down finished, and the rehearsal view.*
+
+## The shape: guitar (3D, an alternative)
 
 The text lies on the strings of a 3D Loog Mini (Michael's "Db guitar": mint creme, white pickguard; 3 strings
 G B E, 390 mm scale, 15 frets, 3-in-line white tuners). Breath k runs along string k % 3 in section k // 3 of the
@@ -66,7 +82,7 @@ view with the text still to come shown faintly. Fake attacks, palette colours.*
 ## Next
 
 1. The TDlive mode: Mode = Recitation, a Recitation menu like Chart, the attack detector + envelope follower, the
-   guitar (and the plant) drawn live in 3D with the camera following the words, Reveal / Rehearsal (ghost text).
+   calligram drawn live (and the 3D guitar / the plant as alternatives), Reveal / Rehearsal (ghost text).
 2. Interject: a key / the pedal drops the recitation over any mode's visuals, then hands back.
 3. More shapes (concrete poetry per text), more modes (Accent: stressed syllables only), the two slips of paper as a
    two-voice recitation (low strings / high strings).
