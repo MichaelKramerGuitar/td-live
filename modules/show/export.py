@@ -122,6 +122,9 @@ def preview_text(which):
         ch = op.Song.op('engine').module.song().chart or {}
     except Exception:
         pass
+    if op.Show.par.Mode == 'recitation':                     # a recitation's title, and its author as the line
+        E = op.Visuals.op('recitation').op('engine').module
+        ch = {'title': E.title(), 'composer': E.author()}
     if which == 'title':
         return C.par.Exporttitletext.eval().strip() or ch.get('title') or op.Song.par.Chart.eval().replace('_', ' ').title()
     if C.par.Exporttitle.eval() != 'title_line':

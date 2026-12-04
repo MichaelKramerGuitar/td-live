@@ -350,7 +350,7 @@ if not has(SH, 'Mode'):
     SH.par.Countdown = 4
     SH.par.Camerainshot = True
 MODES = [('mirror', 'Mirror (camera)'), ('ripples', 'Ripples'), ('landscape', 'Fretboard Landscape'),
-         ('notation', 'Notation (three circles)'), ('galaxy', 'Harmony Galaxy')]
+         ('notation', 'Notation (three circles)'), ('galaxy', 'Harmony Galaxy'), ('recitation', 'Recitation')]
 SH.par.Mode.menuNames = [m for m, _ in MODES]
 SH.par.Mode.menuLabels = [l for _, l in MODES]
 SH.par.Mode.readOnly = False
@@ -371,7 +371,7 @@ if not has(SH, 'Endkeys'):
     pg.appendStr('Endkeys', label='End Keys (play the ending; a pedal sending one of these works too)')
     SH.par.Endkeys = 'e pagedown'
 kb = ensure(SH, keyboardinCHOP, 'keyboard', 200, -450)
-kb.par.keys.expr = "'space esc r h ' + parent().par.Endkeys"
+kb.par.keys.expr = "'space esc r h pageup left right ' + parent().par.Endkeys"
 kb.par.keys.mode = ParMode.EXPRESSION
 keys = synced(SH, chopexecuteDAT, 'keys', 'modules/show/keys.py', 400, -450)
 keys.par.chop = kb.path
@@ -382,6 +382,7 @@ keys.par.ontooff = keys.par.whileon = keys.par.whileoff = keys.par.valuechange =
 exec(open(project.folder + '/scripts/build_landscape.py', encoding='utf-8').read(), globals())
 exec(open(project.folder + '/scripts/build_notation.py', encoding='utf-8').read(), globals())   # three circles
 exec(open(project.folder + '/scripts/build_galaxy.py', encoding='utf-8').read(), globals())     # harmony galaxy
+exec(open(project.folder + '/scripts/build_recitation.py', encoding='utf-8').read(), globals())  # recitation
 REPORT['landscape'] = landscape_report
 
 # ---------------------------------------------------------------- output
@@ -473,7 +474,7 @@ PANEL_W, MON_H, HEAD_H = 960, 540, 34
 PAD, CAP_H, BTN_H, ROW_GAP, GAP, GROUP_GAP = 12, 15, 34, 6, 6, 22
 FONT, FONT_SIZE = 'Segoe UI', 15
 BG = (0.055, 0.058, 0.07)
-CAP = {'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
+CAP = {'btn_rtext': 'RECITATION', 'btn_rview': 'VIEW', 'btn_rbirth': 'ONE ATTACK =', 'btn_rflow': 'FLOW', 'btn_rsens': 'SENSITIVITY', 'btn_rrestart': 'TEXT', 'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
        'btn_camera': 'CAMERA', 'btn_format': 'FORMAT', 'btn_take': 'TAKE', 'btn_clickv': 'CLICK',
        'btn_clickevery': 'EVERY', 'btn_ncaption': 'CAPTION', 'btn_nmap': 'HARMONIC MAP', 'btn_nnames': 'NOTE NAMES',
        'btn_ndo': 'HARMONY CIRCLES', 'btn_nphrasing': 'PHRASING', 'btn_gview': 'CAMERA', 'btn_gprot': 'TRAVELLER', 'btn_ggrid': 'GRID',
@@ -481,7 +482,7 @@ CAP = {'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_
        'btn_gpstyle': 'PARTICLES', 'btn_gaview': 'SHOW',
        'btn_mthick': 'THICKNESS', 'btn_mpress': 'PRESSURE', 'btn_mair': 'AIR POCKETS', 'btn_mswirl': 'SWIRL',
        'btn_mhawk': 'HAWKING RADIATION', 'btn_mhole': 'BLACK HOLE SIZE'}
-GROW = {'btn_xtitle', 'btn_xhuman', 'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
+GROW = {'btn_rtext', 'btn_xtitle', 'btn_xhuman', 'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
         'btn_nnames', 'btn_ndo', 'btn_nphrasing'}
 ROWS = [   # groups of buttons per row
     [['btn_chart', 'btn_key', 'btn_tempo_down', 'btn_tempo', 'btn_tempo_up', 'btn_meter'], ['btn_rehearse', 'btn_record']],
@@ -491,6 +492,7 @@ ROWS = [   # groups of buttons per row
         'notation': [['btn_ncaption', 'btn_nmap', 'btn_nnames', 'btn_ndo', 'btn_nphrasing']],
         'galaxy': [['btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview'],
                    ['btn_gview', 'btn_gprot', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption']],
+        'recitation': [['btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'], ['btn_rsens', 'btn_rrestart']],
     },
     {   # a second mode row (Harmony Galaxy: the Medium's settings, shown when Texture = Fluid and Medium = Harmony)
         'galaxy': [['btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole']],
@@ -506,6 +508,8 @@ for _row in ROWS:
                 for _b in _g:
                     MODE_ONLY[_b] = _mode
 WIDEST = {   # the widest text each button can show (sets its width)
+    'btn_rtext': ['A Good Life xxxxxxx'], 'btn_rview': ['Rehearsal'], 'btn_rbirth': ['Syllable'], 'btn_rflow': ['Down', 'Up'],
+    'btn_rsens': ['Normal'], 'btn_rrestart': ['Restart'],
     'btn_chart': list(op.Song.par.Chart.menuLabels) or ['no chart'],
     'btn_key': ['Gb (chart)', 'C#'],
     'btn_tempo_down': ['−'], 'btn_tempo_up': ['+'], 'btn_tempo': ['000 bpm'],
@@ -735,6 +739,12 @@ LABELS = {
     'btn_gview': "{'bodycam': 'Body cam', 'follow': 'Follow', 'overview': 'Above'}.get(op.Visuals.op('galaxy').par.View.eval(), '?')",
     'btn_gtex': "op.Visuals.op('galaxy').par.Texture.eval().capitalize()",
     'btn_gmedium': "op.Visuals.op('galaxy').par.Medium.eval().capitalize()",
+    'btn_rtext': "op.Visuals.op('recitation').par.Recitation.menuLabels[op.Visuals.op('recitation').par.Recitation.menuIndex][:20] if op.Visuals.op('recitation').par.Recitation.menuLabels else ''",
+    'btn_rview': "op.Visuals.op('recitation').par.View.eval().capitalize()",
+    'btn_rbirth': "op.Visuals.op('recitation').par.Births.eval().capitalize()",
+    'btn_rflow': "op.Visuals.op('recitation').par.Flow.eval().capitalize()",
+    'btn_rsens': "op.Show.op('buttons').module.sens_label()",
+    'btn_rrestart': "'Restart'",
     'btn_xtitle': "{'off': 'Off', 'title': 'Title', 'title_line': 'Title + line'}[op.Config.par.Exporttitle.eval()]",
     'btn_xhuman': "op.Config.par.Exporthuman.eval().capitalize()",
     'btn_stage': "('Open' if op.Show.op('stage_window').isOpen else 'Closed') if absTime.frame else ''",

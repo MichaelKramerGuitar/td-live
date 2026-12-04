@@ -117,6 +117,8 @@ def start(k=None):
         count = max(0, s.par.Countdown.eval())
     s.store('t_go', absTime.seconds + count)           # t_go = downbeat of bar 1
     kick_audio()                                       # (fresh input for every take/rehearsal, during the count-in)
+    if S().par.Mode == 'recitation':                   # a recitation starts from its first syllable
+        op.Visuals.op('recitation').op('engine').module.reset()
     s.store('state', 'countdown')
 
 
@@ -151,7 +153,13 @@ def _take_info(name):
         ch = op.Song.op('engine').module.song().chart
     except Exception:
         ch = {}
-    info = {'title': (ch or {}).get('title', ''), 'composer': (ch or {}).get('composer', ''),
+    title, composer = (ch or {}).get('title', ''), (ch or {}).get('composer', '')
+    rec = ''
+    if S().par.Mode == 'recitation':                   # the export's title is the recitation, its line the author
+        R = op.Visuals.op('recitation')
+        rec = R.par.Recitation.eval()
+        title, composer = R.op('engine').module.title(), R.op('engine').module.author()
+    info = {'title': title, 'composer': composer, 'recitation': rec,
             'chart': op.Song.par.Chart.eval(), 'key': op.Song.par.Key.eval(), 'tempo': op.Song.par.Tempo.eval(),
             'meter': op.Song.par.Meter.eval() if hasattr(op.Song.par, 'Meter') else '',
             'mode': S().par.Mode.eval(), 'format': op.Config.par.Preset.eval(),

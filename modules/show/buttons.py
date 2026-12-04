@@ -23,6 +23,14 @@ def medium_label(name):
     return MEDIUM_LEVELS[name][1][_level(name)][1]
 
 
+SENS = [(0.5, 'Low'), (1.0, 'Normal'), (1.6, 'High'), (2.5, 'Max')]
+
+
+def sens_label():
+    v = op.Visuals.op('recitation').par.Sensitivity.eval()
+    return min(SENS, key=lambda s: abs(s[0] - v))[1]
+
+
 def onOffToOn(panelValue):
     name = panelValue.owner.name
     S = op.Show
@@ -87,6 +95,17 @@ def onOffToOn(panelValue):
                'btn_gmedium': G.par.Medium}[name]
         names = list(par.menuNames)
         par.val = names[(names.index(par.eval()) + 1) % len(names)]
+    elif name in ('btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'):        # Recitation
+        R = op.Visuals.op('recitation')
+        par = {'btn_rtext': R.par.Recitation, 'btn_rview': R.par.View, 'btn_rbirth': R.par.Births,
+               'btn_rflow': R.par.Flow}[name]
+        par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
+    elif name == 'btn_rsens':
+        R = op.Visuals.op('recitation')
+        k = [l for _, l in SENS].index(sens_label())
+        R.par.Sensitivity = SENS[(k + 1) % len(SENS)][0]
+    elif name == 'btn_rrestart':
+        op.Visuals.op('recitation').op('engine').module.reset()
     elif name in ('btn_xtitle', 'btn_xhuman'):                    # export add-ons
         par = op.Config.par.Exporttitle if name == 'btn_xtitle' else op.Config.par.Exporthuman
         par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
