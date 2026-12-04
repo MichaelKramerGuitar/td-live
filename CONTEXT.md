@@ -271,3 +271,10 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   TEXT), pedal nudge in this mode, Rehearse/Record restart the text, take title = the recitation. 30 fps. Tested
   with fake attacks, then Michael's own playing drove it live. Michael's computer is on the `recitation` branch.
   Text TOP spec tables: x, y = the left end of the baseline in pixels from the bottom.
+- **2026-12-04 — session 9e (branch `recitation`).** Michael: ~10% of words "stuck", "were gone" missing, the
+  inset and the title collided with the calligram. Cause of the first two: the Reciter's breath resync (it rolled
+  back to a phrase start after a pause inside a phrase -> a word re-spoken; and jumped to the end after a pause
+  before the last 2 syllables -> "were gone." never born). Now forward only, over one missed syllable, never past
+  the end, and skipped syllables are filled in (Reciter.filled). In Recitation (take info mode, or the window's
+  mode for the preview) the export puts the title in the clear area left of the neck (size cut to fit) and the inset
+  right of it (`recitation.free_areas`, `exportgraph.inset_box`); the preview takes the inset rectangle from Python.
