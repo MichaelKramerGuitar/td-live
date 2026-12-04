@@ -187,3 +187,38 @@ def test_guided_word_mode():
     for i in starts:
         rec.onset(times[i])
     assert rec.done
+
+
+
+def anchored(r, times, tempo=120, rubato=1.6):
+    rec = rc.Reciter(r['atoms'], rhythm=r['notes'], tempo=tempo, rubato=rubato)
+    born = []
+    for t in times:
+        born += rec.onset(t)
+    return rec, born + rec.take_filled()
+
+
+def test_tempo_anchor_catches_a_double_on_the_very_first_notes():
+    r = good_life()
+    times = rhythm_times(r, 0.5)
+    early = sorted(times + [times[0] + 0.12, times[1] + 0.13])     # doubles before any tempo could be learned
+    rec, born = guided(r, early)
+    assert born != list(range(27))                                  # unanchored: fooled
+    rec, born = anchored(r, early)
+    assert rec.done and born == list(range(27))                     # anchored at 120: not fooled
+
+
+def test_tempo_anchor_survives_a_wild_gap():
+    r = good_life()
+    times = rhythm_times(r, 0.5)
+    times = times[:6] + [t + 2.5 for t in times[6:]]                 # a long, unnotated hold on "is"
+    rec, born = anchored(r, times)
+    assert rec.done and born == list(range(27))
+    assert 0.5 / 1.6 <= rec.beat <= 0.5 * 1.6
+
+
+def test_rubato_around_the_anchor():
+    r = good_life()
+    for beat in (0.42, 0.5, 0.6):                                    # 143, 120, 100 bpm played, 120 selected
+        rec, born = anchored(r, rhythm_times(r, beat, 1.0, 0.8))
+        assert rec.done and born == list(range(27)), beat

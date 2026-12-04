@@ -20,6 +20,6 @@ def onPulse(par):
 def onValueChange(par, prev):
     if par.name in ('Recitation', 'Flow'):
         E().layout(force=True)
-    elif par.name in ('Rhythm', 'Births'):
+    elif par.name in ('Rhythm', 'Births', 'Rubato'):
         E().reset()
     return

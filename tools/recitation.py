@@ -161,18 +161,23 @@ class Reciter:
     (the beat = recent gaps / their notated lengths, so rubato, accelerando and ritardando are fine). An attack
     that comes far too soon for the unit being spoken (under `early` of its expected gap) is a double, ignored; a
     gap that clearly fits two units (and not one) means one was missed: both are born. Rests and fermatas are
-    free: any length, no tempo learned from them, nothing caught up across them.
+    free: any length, no tempo learned from them, nothing caught up across them. `tempo` (bpm, the quarter): the
+    beat starts there and stays within `rubato` x of it.
     nudge(+1 / -1) from a key or pedal. Units passed over wait in `filled` for the visuals to give them a colour."""
 
     def __init__(self, atoms, min_gap=0.07, breath=0.6, slack=1, resync=True, rhythm=None, unit='syllable',
-                 early=0.4, catch_up=True):
+                 early=0.4, catch_up=True, tempo=None, rubato=1.6):
         self.atoms, self.min_gap, self.breath, self.slack, self.resync = atoms, min_gap, breath, slack, resync
         self.rhythm = rhythm if rhythm and len(rhythm) == len(atoms) else None
         self.unit, self.early, self.catch_up = unit, early, catch_up
         self.pos = 0                      # syllables spoken so far
         self.last = None                  # time of the last unit's attack
         self.last_unit = None             # (first syllable, end) of the last unit spoken
-        self.beat = None                  # seconds per quarter (guided)
+        # the selected tempo anchors the quarter note (guided): the player's tempo is followed, but only within
+        # `rubato` x of it either way, so a misfire can't drag the beat somewhere absurd
+        self.anchor = 60.0 / tempo if tempo else None
+        self.rubato = max(1.05, rubato)
+        self.beat = self.anchor           # seconds per quarter (guided)
         self.samples = []
         self.log = []                     # (time, syllable index, note) per spoken syllable
         self.filled = []                  # syllables passed over without an attack (missed, nudged)
@@ -217,8 +222,12 @@ class Reciter:
                             and abs(math.log(gap / two)) < abs(math.log(gap / expect)) - 0.3:
                         self.filled += list(range(b, e2))     # one was missed: born with this one
                         self.pos = e2
-            if not free and gap >= self.min_gap and (not self.beat or 0.5 < gap / (q * self.beat) < 2.0):
-                self.samples = (self.samples + [gap / q])[-4:]
+            sample = gap / q
+            ok = not free and gap >= self.min_gap and (not self.beat or 0.5 < gap / (q * self.beat) < 2.0)
+            if self.anchor:
+                ok = ok and self.anchor / self.rubato <= sample <= self.anchor * self.rubato
+            if ok:
+                self.samples = (self.samples + [sample])[-4:]
                 self.beat = sorted(self.samples)[len(self.samples) // 2]
         elif not self.rhythm and self.resync and gap is not None and gap >= self.breath \
                 and 0 < self.pos < len(self.atoms):

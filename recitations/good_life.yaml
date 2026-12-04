@@ -13,6 +13,7 @@ syllables: LIV-ing a GOOD LIFE | is to STRIVE | to FILL the WORLD | with ALL tha
 # The suggested rhythm (Michael), colla voce: w h q e s, . dotted, r rest, ~ fermata, | bar. The tempo is yours.
 rhythm: q q q q | h q q | q q q q | q q q q | q q q q | q q q q | h h | hr h | w
 meter: 4
+tempo: 120          # the quarter note's home (TEMPO in the window); rubato moves around it
 shape: calligram    # calligram (the words fill the Loog's outline; the headstock is a colour wheel), guitar (3D) or grow (a plant)
 flow: down          # calligram: down (reads as a poem, from the headstock) or up (grows toward the headstock)
 guitar: loog_mini

@@ -118,6 +118,11 @@ def layout(force=False):
            'string_y': (Y(shape['body_top'] * 0.12) / H, Y(shape['top']) / H),
            'wheel': (X(hx) / W, Y(hy) / H, hr * sc)}
     m['key'], m['lay'] = key, lay
+    if r.get('tempo'):                             # the recitation's own tempo (120 for "A Good Life")
+        try:
+            op.Song.par.Tempo = float(r['tempo'])
+        except Exception:
+            pass
     reset()
     return lay
 
@@ -133,10 +138,27 @@ def reset():
                           min_gap=G.par.Guard.eval() if hasattr(G.par, 'Guard') else 0.11)
     guided = G.par.Rhythm.eval() == 'guided' if hasattr(G.par, 'Rhythm') else True
     notes = lay['r'].get('notes') if (lay and guided) else None
-    m['rec'] = rc.Reciter(lay['atoms'], rhythm=notes, unit=G.par.Births.eval()) if lay else None
+    m['rec'] = rc.Reciter(lay['atoms'], rhythm=notes, unit=G.par.Births.eval(), tempo=_tempo(),
+                          rubato=_rubato()) if lay else None
     m['births'] = {}                       # syllable -> (audio time born, colour, final colour fixed?)
     m['last_col'] = (0.85, 0.85, 0.85)
     m['vib'] = (0, 0.0)
+
+
+RUBATO = {'tight': 1.3, 'normal': 1.6, 'loose': 2.2}
+
+
+def _tempo():
+    """The quarter note's home: the window's TEMPO (set from the recitation's file when it's chosen)."""
+    try:
+        return float(op.Song.par.Tempo.eval()) or 120.0
+    except Exception:
+        return 120.0
+
+
+def _rubato():
+    G = COMP()
+    return RUBATO.get(G.par.Rubato.eval(), 1.6) if hasattr(G.par, 'Rubato') else 1.6
 
 
 def _rate():
@@ -192,6 +214,11 @@ def tick():
     G = COMP()
     det, rec = m['det'], m['rec']
     det.sensitivity, det.gate_db, det.min_gap = G.par.Sensitivity.eval(), G.par.Gate.eval(), G.par.Guard.eval()
+    anchor = 60.0 / _tempo()                       # TEMPO / Rubato changed while playing: follow, no restart
+    if rec.anchor and abs(rec.anchor - anchor) > 1e-6:
+        rec.anchor, rec.samples = anchor, []
+        rec.beat = anchor
+    rec.rubato = _rubato()
     g = op.Sources.op('guitar')
     hits = []
     if g is not None and g.numChans and g.numSamples:
