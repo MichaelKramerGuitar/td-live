@@ -289,3 +289,9 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   rests/fermatas free; word mode inside the Reciter. RHYTHM button (Guided / Free). In TouchDesigner: 36 test
   attacks (9 doubles, drifting tempo, a held fermata) -> exactly the 27 syllables. 62 tests. Note: the device
   bridge reset mid-pull once; a pull needs delete permission again after a reset.
+- **2026-12-04 — session 9h (branch `recitation`).** Michael: let the selected tempo inform the quarter note.
+  Reciter `tempo` anchor: the beat starts at 60/TEMPO and only follows playing within Rubato x of it (Tight 1.3 /
+  Normal 1.6 / Loose 2.2, visuals/recitation › Rubato); a recitation's `tempo:` (120 for "A Good Life") sets TEMPO
+  when it's chosen; TEMPO changes while playing re-anchor without a restart. Doubles on the very first notes (before
+  any tempo was learned) now caught; a 2.5 s unnotated hold no longer derails the beat. TD run: 37 attacks incl.
+  early doubles, drifting tempo -> exactly 27 syllables. 65 tests.

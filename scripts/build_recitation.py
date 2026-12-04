@@ -90,10 +90,12 @@ if not has(R, 'Rhythm'):
     page(R, 'Recitation').appendMenu('Rhythm', label='Rhythm')
 R.par.Rhythm.menuNames = ['guided', 'free']
 R.par.Rhythm.menuLabels = ["Guided (the recitation's suggested rhythm; your tempo)", 'Free (attacks only)']
-if not has(R, 'Rubato'):
+new_rubato = not has(R, 'Rubato')
+if new_rubato:
     page(R, 'Recitation').appendMenu('Rubato', label='Rubato (how far from TEMPO the playing may go)')
 R.par.Rubato.menuNames = ['tight', 'normal', 'loose']
 R.par.Rubato.menuLabels = ['Tight (1.3x either way)', 'Normal (1.6x)', 'Loose (2.2x)']
-if R.par.Rubato.eval() not in ('tight', 'normal', 'loose'):
+R.par.Rubato.default = 'normal'
+if new_rubato or R.par.Rubato.eval() not in ('tight', 'normal', 'loose'):
     R.par.Rubato = 'normal'
 REPORT['recitation'] = [o.name + ': ' + o.errors() for o in R.children if o.errors()] or 'ok'
