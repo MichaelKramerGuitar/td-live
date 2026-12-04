@@ -13,8 +13,8 @@ import numpy as np
 
 
 class Attacks:
-    def __init__(self, rate=44100, block=256, sensitivity=1.0, gate_db=-48.0, min_gap=0.07, history=0.09,
-                 attack_time=0.06, release_ratio=0.35, release_time=0.12):
+    def __init__(self, rate=44100, block=256, sensitivity=1.0, gate_db=-48.0, min_gap=0.11, history=0.09,
+                 attack_time=0.06, release_ratio=0.35, release_time=0.12, rearm=0.3, rise=1.25):
         self.rate, self.block = rate, block
         self.sensitivity, self.gate_db, self.min_gap = sensitivity, gate_db, min_gap
         self.hist = deque(maxlen=max(4, int(history * rate / block)))
@@ -28,6 +28,12 @@ class Attacks:
         self.env = 0.0                        # smoothed envelope (instant up, released down)
         self.peak = 1e-9                      # the current note's peak envelope
         self.phase = 'silent'
+        # one pick, one attack: after an attack the click's energy must fall back (to `rearm` of its peak) before
+        # another can count, and a new attack must lift the level over what is already ringing (`rise`): a string
+        # snapping back or buzzing makes a click but no new loudness; a fresh pick does
+        self.rearm, self.rise = rearm, rise
+        self.armed = True
+        self.click = 0.0
 
     @property
     def ratio(self):
@@ -49,12 +55,16 @@ class Attacks:
             base = float(np.median(self.hist)) if self.hist else hf
             floor = (gate * 0.05) ** 2
             t = self.t + b * self.block / self.rate
-            if (hf > self.ratio * (base + floor) and hf > self.prev_hf and rms > gate
+            if not self.armed and (hf < self.rearm * self.click or t - self.last > 0.35):
+                self.armed = True
+            lifts = rms > self.rise * self.env or self.env < gate * 1.5
+            if (self.armed and lifts and hf > self.ratio * (base + floor) and hf > self.prev_hf and rms > gate
                     and t - self.last >= self.min_gap):
                 strength = max(0.0, min(1.0, math.log10(hf / (base + floor) / self.ratio + 1.0)))
                 out.append((t, 0.35 + 0.65 * strength))
                 self.last = t
                 self.peak = rms
+                self.armed, self.click = False, hf
                 self.phase = 'attack'
             self.hist.append(hf)
             self.prev_hf = hf

@@ -474,7 +474,7 @@ PANEL_W, MON_H, HEAD_H = 960, 540, 34
 PAD, CAP_H, BTN_H, ROW_GAP, GAP, GROUP_GAP = 12, 15, 34, 6, 6, 22
 FONT, FONT_SIZE = 'Segoe UI', 15
 BG = (0.055, 0.058, 0.07)
-CAP = {'btn_rtext': 'RECITATION', 'btn_rview': 'VIEW', 'btn_rbirth': 'ONE ATTACK =', 'btn_rflow': 'FLOW', 'btn_rsens': 'SENSITIVITY', 'btn_rrestart': 'TEXT', 'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
+CAP = {'btn_rtext': 'RECITATION', 'btn_rview': 'VIEW', 'btn_rbirth': 'ONE ATTACK =', 'btn_rflow': 'FLOW', 'btn_rsens': 'SENSITIVITY', 'btn_rguard': 'REPEAT GUARD', 'btn_rrestart': 'TEXT', 'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
        'btn_camera': 'CAMERA', 'btn_format': 'FORMAT', 'btn_take': 'TAKE', 'btn_clickv': 'CLICK',
        'btn_clickevery': 'EVERY', 'btn_ncaption': 'CAPTION', 'btn_nmap': 'HARMONIC MAP', 'btn_nnames': 'NOTE NAMES',
        'btn_ndo': 'HARMONY CIRCLES', 'btn_nphrasing': 'PHRASING', 'btn_gview': 'CAMERA', 'btn_gprot': 'TRAVELLER', 'btn_ggrid': 'GRID',
@@ -492,7 +492,7 @@ ROWS = [   # groups of buttons per row
         'notation': [['btn_ncaption', 'btn_nmap', 'btn_nnames', 'btn_ndo', 'btn_nphrasing']],
         'galaxy': [['btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview'],
                    ['btn_gview', 'btn_gprot', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption']],
-        'recitation': [['btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'], ['btn_rsens', 'btn_rrestart']],
+        'recitation': [['btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'], ['btn_rsens', 'btn_rguard', 'btn_rrestart']],
     },
     {   # a second mode row (Harmony Galaxy: the Medium's settings, shown when Texture = Fluid and Medium = Harmony)
         'galaxy': [['btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole']],
@@ -509,7 +509,7 @@ for _row in ROWS:
                     MODE_ONLY[_b] = _mode
 WIDEST = {   # the widest text each button can show (sets its width)
     'btn_rtext': ['A Good Life xxxxxxx'], 'btn_rview': ['Rehearsal'], 'btn_rbirth': ['Syllable'], 'btn_rflow': ['Down', 'Up'],
-    'btn_rsens': ['Normal'], 'btn_rrestart': ['Restart'],
+    'btn_rsens': ['Normal'], 'btn_rguard': ['Longest'], 'btn_rrestart': ['Restart'],
     'btn_chart': list(op.Song.par.Chart.menuLabels) or ['no chart'],
     'btn_key': ['Gb (chart)', 'C#'],
     'btn_tempo_down': ['−'], 'btn_tempo_up': ['+'], 'btn_tempo': ['000 bpm'],
@@ -744,6 +744,7 @@ LABELS = {
     'btn_rbirth': "op.Visuals.op('recitation').par.Births.eval().capitalize()",
     'btn_rflow': "op.Visuals.op('recitation').par.Flow.eval().capitalize()",
     'btn_rsens': "op.Show.op('buttons').module.sens_label()",
+    'btn_rguard': "op.Show.op('buttons').module.guard_label()",
     'btn_rrestart': "'Restart'",
     'btn_xtitle': "{'off': 'Off', 'title': 'Title', 'title_line': 'Title + line'}[op.Config.par.Exporttitle.eval()]",
     'btn_xhuman': "op.Config.par.Exporthuman.eval().capitalize()",

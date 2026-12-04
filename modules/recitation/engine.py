@@ -129,7 +129,8 @@ def reset():
     m = M()
     lay = m.get('lay')
     G = COMP()
-    m['det'] = at.Attacks(rate=_rate(), sensitivity=G.par.Sensitivity.eval(), gate_db=G.par.Gate.eval())
+    m['det'] = at.Attacks(rate=_rate(), sensitivity=G.par.Sensitivity.eval(), gate_db=G.par.Gate.eval(),
+                          min_gap=G.par.Guard.eval() if hasattr(G.par, 'Guard') else 0.11)
     m['rec'] = rc.Reciter(lay['atoms']) if lay else None
     m['births'] = {}                       # syllable -> (audio time born, colour, final colour fixed?)
     m['last_col'] = (0.85, 0.85, 0.85)
@@ -188,7 +189,7 @@ def tick():
         reset()
     G = COMP()
     det, rec = m['det'], m['rec']
-    det.sensitivity, det.gate_db = G.par.Sensitivity.eval(), G.par.Gate.eval()
+    det.sensitivity, det.gate_db, det.min_gap = G.par.Sensitivity.eval(), G.par.Gate.eval(), G.par.Guard.eval()
     g = op.Sources.op('guitar')
     hits = []
     if g is not None and g.numChans and g.numSamples:

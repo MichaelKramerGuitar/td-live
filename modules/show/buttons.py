@@ -26,6 +26,14 @@ def medium_label(name):
 SENS = [(0.5, 'Low'), (1.0, 'Normal'), (1.6, 'High'), (2.5, 'Max')]
 
 
+GUARD = [(0.08, 'Short'), (0.11, 'Normal'), (0.16, 'Long'), (0.22, 'Longest')]
+
+
+def guard_label():
+    v = op.Visuals.op('recitation').par.Guard.eval()
+    return min(GUARD, key=lambda g: abs(g[0] - v))[1]
+
+
 def sens_label():
     v = op.Visuals.op('recitation').par.Sensitivity.eval()
     return min(SENS, key=lambda s: abs(s[0] - v))[1]
@@ -104,6 +112,10 @@ def onOffToOn(panelValue):
         R = op.Visuals.op('recitation')
         k = [l for _, l in SENS].index(sens_label())
         R.par.Sensitivity = SENS[(k + 1) % len(SENS)][0]
+    elif name == 'btn_rguard':                                     # how soon a new attack may count
+        R = op.Visuals.op('recitation')
+        k = [l for _, l in GUARD].index(guard_label())
+        R.par.Guard = GUARD[(k + 1) % len(GUARD)][0]
     elif name == 'btn_rrestart':
         op.Visuals.op('recitation').op('engine').module.reset()
     elif name in ('btn_xtitle', 'btn_xhuman'):                    # export add-ons

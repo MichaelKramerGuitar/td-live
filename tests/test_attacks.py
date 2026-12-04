@@ -60,3 +60,25 @@ def test_envelope_phases():
         phases.append(d.phase)
     seq = [p for k, p in enumerate(phases) if k == 0 or p != phases[k - 1]]
     assert seq == ['silent', 'attack', 'sustain', 'release', 'silent']
+
+
+def snap_pluck(f, dur, snap_at=0.09, snap=0.6, rng=np.random.default_rng(4)):
+    """A pluck whose string snaps back (or buzzes) a little later: a second, weaker click, no new loudness."""
+    x = pluck(f, dur)
+    k = int(snap_at * SR)
+    n = int(0.003 * SR)
+    x[k:k + n] += (0.3 * snap * rng.normal(0, 1.5, n) * np.linspace(1, 0, n)).astype(np.float32)
+    return x
+
+
+def test_a_snap_after_the_pick_is_not_a_second_attack():
+    notes = [220.0, 246.9, 261.6, 293.7] * 3
+    sig = np.concatenate([np.zeros(SR // 4, np.float32)] + [snap_pluck(f, 0.25) for f in notes])
+    _, hits = run(sig)
+    assert len(hits) == len(notes)
+
+
+def test_repicking_a_ringing_note_still_counts():
+    sig = np.concatenate([np.zeros(SR // 4, np.float32)] + [pluck(220.0, 0.2) for _ in range(6)])
+    _, hits = run(sig)
+    assert len(hits) == 6

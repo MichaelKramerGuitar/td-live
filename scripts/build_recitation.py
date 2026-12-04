@@ -81,4 +81,9 @@ tk.text = ("# Recitation mode, each frame: listen, advance, colour (only while t
 tk.par.framestart = True
 tk.par.active = True
 R.op('engine').module.reload_menu()
+if not has(R, 'Guard'):
+    R.op('engine')                                    # (built above)
+    page(R, 'Recitation').appendFloat('Guard', label='Repeat Guard (s: a new attack no sooner than this)')
+    R.par.Guard = 0.11
+    R.par.Guard.default = 0.11
 REPORT['recitation'] = [o.name + ': ' + o.errors() for o in R.children if o.errors()] or 'ok'
