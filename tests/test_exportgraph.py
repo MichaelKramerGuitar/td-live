@@ -42,3 +42,16 @@ def test_ffmpeg_accepts_every_combination(tmp_path):
             g, lab = eg.build(540, 960, layout, title, seconds=1, has_camera=True)
             run('-i', 'take.mp4', '-i', 'cam.mp4', '-filter_complex', g, '-map', '[%s]' % lab, '-frames:v', '1',
                 '%s_%s.png' % (layout, title))
+
+
+def test_recitation_areas_keep_title_and_inset_clear():
+    import recitation as rc
+    w, h = 1080, 1920
+    areas = rc.free_areas(w, h)
+    x, y, iw, ih, b = eg.inset_box(w, h, eg.SHARE['inset'], 'top_right', areas['right'])
+    x0, y0, x1, y1 = areas['right']
+    assert x0 <= x and x + iw + 2 * b <= x1 and y0 <= y and y + ih + 2 * b <= y1
+    g = eg.title_layout(w, h, 'lower', 1.0, True, None, areas['left'], (11, 17))
+    lx0, ly0, lx1, ly1 = areas['left']
+    assert g['x'] >= lx0 and g['x'] + eg.TITLE_EM * 11 * g['fs_title'] <= lx1 + 1
+    assert ly0 <= g['y_title'] and g['y_line'] + g['fs_line'] <= ly1

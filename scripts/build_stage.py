@@ -179,6 +179,9 @@ for k, ch in enumerate('xyzw'):
 pv.par.vec1valuex.expr, pv.par.vec1valuey.expr = W, H
 pv.par.vec1valuez.expr = "op.Sources.op('camera').width"
 pv.par.vec1valuew.expr = "op.Sources.op('camera').height"
+pv.par.vec2name = 'uBox'
+for k, ch in enumerate('xyzw'):
+    getattr(pv.par, 'vec2value' + ch).expr = "%s.preview_inset()[%d] + 0 * absTime.frame" % (X, k)
 # the monitor shows the preview; the recorder still records output/final
 ov = O.op('preview')
 for c_ in ov.inputConnectors:

@@ -60,7 +60,24 @@ def test_missed_attack_resyncs_at_the_breath():
     r = good_life()
     rec = play(r, lengths(r), drop={7})               # the last syllable of "is to STRIVE"
     assert rec.done                                   # the breath after it caught us up
-    assert 7 not in [e[1] for e in rec.log]
+    assert 7 not in [e[1] for e in rec.log] and 7 in rec.filled     # ... and it is filled in, not left blank
+
+
+def test_a_pause_inside_a_phrase_never_goes_back():
+    r = good_life()
+    rec = rc.Reciter(r['atoms'])
+    for k, t in enumerate([0.0, 0.25, 0.5, 0.75, 1.0, 1.8, 3.0]):   # "Liv-ing a good life | is", pause, "to"
+        rec.onset(t)
+    assert rec.pos == 7 and [e[1] for e in rec.log] == list(range(7))
+
+
+def test_the_last_words_are_never_skipped():
+    r = good_life()
+    rec = rc.Reciter(r['atoms'])
+    for k in range(25):                                    # up to "if we", then a long pause
+        rec.onset(k * 0.25)
+    assert rec.onset(25 * 0.25 + 2.0) == 25                 # "were" ...
+    assert rec.onset(26 * 0.25 + 2.0) == 26 and rec.done    # ... "gone." still spoken
 
 
 def test_nudge():

@@ -107,9 +107,15 @@ def addons(sel, w, h):
                     break
     portrait = h > w
     corner = C.par.Exportcorner.eval()
+    areas, chars = None, (12, 20)
+    if info.get('mode') == 'recitation':              # keep clear of the calligram: beside its neck
+        import recitation as rc
+        areas = rc.free_areas(w, h)
+    if title != 'off':
+        chars = (len(text), len(line) if title == 'title_line' else 1)
     graph, _ = eg.build(w, h, layout=layout if cam else 'off', title=title, place=C.par.Exportplace.eval(),
                         size=C.par.Exporttitlesize.eval(), seconds=C.par.Exportseconds.eval(), corner=corner,
-                        amount=None, has_camera=bool(cam))
+                        amount=None, has_camera=bool(cam), areas=areas, chars=chars)
     tag = ('_' + layout if cam else '') + ('_titled' if title != 'off' else '')
     return graph, tmp, tag, cam
 
@@ -132,14 +138,23 @@ def preview_text(which):
     return C.par.Exportline.eval().strip() or ch.get('composer', '')
 
 
+def _areas(w, h):
+    if op.Show.par.Mode == 'recitation':
+        import recitation as rc
+        return rc.free_areas(w, h)
+    return None
+
+
 def preview_geom(key):
     """Title geometry for the preview, in the preview's pixels (same rules as the export)."""
     import exportgraph as eg
     C = op.Config
     w, h = int(C.par.Width.eval()), int(C.par.Height.eval())
     layout = C.par.Exporthuman.eval()
-    g = eg.title_layout(w, h, C.par.Exportplace.eval(), C.par.Exporttitlesize.eval(),
-                        bool(preview_text('line')), eg.visuals_area(w, h, layout))
+    line = preview_text('line')
+    g = eg.title_layout(w, h, C.par.Exportplace.eval(), C.par.Exporttitlesize.eval(), bool(line),
+                        eg.visuals_area(w, h, layout), (_areas(w, h) or {}).get('left'),
+                        (len(preview_text('title')), max(1, len(line))))
     return g[key]
 
 
@@ -150,6 +165,17 @@ def preview_uniform():
     return (['off', 'inset', 'split', 'ghost'].index(layout),
             ['top_right', 'top_left', 'bottom_right', 'bottom_left'].index(C.par.Exportcorner.eval()),
             eg.SHARE.get(layout, 0.0), 1.0 if C.par.Exporttitle.eval() != 'off' else 0.0)
+
+
+def preview_inset():
+    """The inset's rectangle in the preview: x, y (from the top left), width, height of the picture, in pixels."""
+    import exportgraph as eg
+    C = op.Config
+    w, h = int(C.par.Width.eval()), int(C.par.Height.eval())
+    cam = op.Sources.op('camera')
+    asp = cam.width / max(1.0, cam.height) if cam is not None and cam.height else 4 / 3.0
+    x, y, iw, ih, b = eg.inset_box(w, h, eg.SHARE['inset'], C.par.Exportcorner.eval(), (_areas(w, h) or {}).get('right'), asp)
+    return (x + b, y + b, iw, ih)
 
 
 def addons_label():

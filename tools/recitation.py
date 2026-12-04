@@ -111,16 +111,18 @@ def check(r):
 class Reciter:
     """Moves through the syllables, one per attack ("Attack" mode), forgiving the live guitar:
     - attacks closer than `min_gap` seconds count once (a double trigger);
-    - a breath (a gap longer than `breath` seconds) re-aligns to a phrase start when we're within `slack`
-      syllables of one: missed the last syllable or two of a phrase -> jump to the next phrase; ran a syllable or
-      two into the next phrase early -> back to its start;
-    - nudge(+1 / -1) from a key or pedal."""
+    - a breath (a gap longer than `breath` seconds) right after the second-to-last syllable of a phrase means the
+      last one was missed: it is filled in and the next attack starts the next phrase. Never backwards (a pause
+      inside a phrase is phrasing, not a mistake), never past the end of the text;
+    - nudge(+1 / -1) from a key or pedal.
+    Syllables skipped by a resync or a nudge wait in `filled` for the visuals to give them a colour."""
 
-    def __init__(self, atoms, min_gap=0.07, breath=0.6, slack=2, resync=True):
+    def __init__(self, atoms, min_gap=0.07, breath=0.6, slack=1, resync=True):
         self.atoms, self.min_gap, self.breath, self.slack, self.resync = atoms, min_gap, breath, slack, resync
         self.pos = 0                      # syllables spoken so far
         self.last = None
         self.log = []                     # (time, syllable index, note) per spoken syllable
+        self.filled = []                  # syllables passed over without an attack (missed, nudged)
 
     @property
     def done(self):
@@ -136,13 +138,10 @@ class Reciter:
         gap = None if self.last is None else t - self.last
         self.last = t
         if self.resync and gap is not None and gap >= self.breath and 0 < self.pos < len(self.atoms):
-            starts = self._phrase_starts()
-            nxt = min(s for s in starts if s >= self.pos)
-            prv = max(s for s in starts if s <= self.pos)
-            if nxt - self.pos <= self.slack:
-                self.pos = nxt                       # missed the end of a phrase
-            elif self.pos - prv <= self.slack and prv > 0:
-                self.pos = prv                       # ran into this phrase early: start it again
+            nxt = min(s for s in self._phrase_starts() if s >= self.pos)
+            if 0 < nxt - self.pos <= self.slack and nxt < len(self.atoms):
+                self.filled += list(range(self.pos, nxt))      # missed the end of a phrase: fill it in
+                self.pos = nxt
         if self.done:
             return None
         i = self.pos
@@ -151,8 +150,16 @@ class Reciter:
         return i
 
     def nudge(self, d):
-        self.pos = max(0, min(len(self.atoms), self.pos + d))
+        new = max(0, min(len(self.atoms), self.pos + d))
+        if new > self.pos:
+            self.filled += list(range(self.pos, new))
+        self.pos = new
         self.log = [e for e in self.log if e[1] < self.pos]
+        self.filled = [i for i in self.filled if i < self.pos]
+
+    def take_filled(self):
+        out, self.filled = self.filled, []
+        return out
 
 
 # ---------------------------------------------------------------- the shape: grow (a plant you can read)
@@ -374,3 +381,26 @@ def fit_calligram(atoms, measure, shape, flow='up', lo=2.0, hi=60.0):
         else:
             hi = mid
     return lo
+
+
+def calligram_frame(W, H):
+    """How the calligram sits in a W x H frame (the engine draws it this way): (scale px/mm, x(mm) -> px,
+    y(mm) -> px from the BOTTOM, the shape)."""
+    shape = loog_silhouette()
+    hx, hy, hr = shape['head']
+    top = hy + hr * 1.25
+    half_max = max(shape['half'](shape['body_top'] * t / 100.0) for t in range(101))
+    sc = min((H * 0.94) / top, (W * 0.92) / (2 * half_max))
+    return sc, (lambda x: W / 2.0 + x * sc), (lambda y: H * 0.03 + y * sc), shape
+
+
+def free_areas(W, H, pad=0.025):
+    """The clear areas the calligram leaves, beside the neck between the colour wheel and the body (where an
+    export's title and inset camera go): dict(left=(x0, y0, x1, y1), right=...), pixels from the TOP left."""
+    sc, X, Y, shape = calligram_frame(W, H)
+    hx, hy, hr = shape['head']
+    neck = shape['half'](shape['top'] - 1.0)
+    p = pad * min(W, H)
+    top = H - Y(hy - hr * 1.05) + p                    # just below the wheel
+    bottom = H - Y(shape['body_top']) - p             # just above the body
+    return {'left': (0.05 * W, top, X(-neck) - 2 * p, bottom), 'right': (X(neck) + 2 * p, top, 0.95 * W, bottom)}

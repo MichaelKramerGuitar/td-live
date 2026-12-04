@@ -150,6 +150,8 @@ def nudge(d):
         m['rec'].nudge(d)
         for i in [k for k in m['births'] if k >= m['rec'].pos]:
             del m['births'][i]
+        for j in m['rec'].take_filled():
+            m['births'].setdefault(j, [m['det'].t if m.get('det') else 0.0, m['last_col'], True, 0.4])
 
 
 def _note_colour():
@@ -203,6 +205,8 @@ def tick():
         for j in born:
             m['births'][j] = [t, m['last_col'], False, strength]
         m['vib'] = (_string_of(lay, i), 1.0)
+    for j in rec.take_filled():                    # passed over (a missed attack, the pedal): still shown
+        m['births'].setdefault(j, [det.t, m['last_col'], True, 0.4])
     col = _note_colour()
     if col is not None:
         m['last_col'] = col
