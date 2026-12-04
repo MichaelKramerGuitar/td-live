@@ -13,6 +13,7 @@ A recitation file (recitations/<id>.yaml) carries the text as written and the sa
 `propose()` drafts the notation from plain text (pyphen for the written split, the CMU pronouncing dictionary for
 lexical stress, function words unstressed); it's a draft to correct by ear. `Reciter` follows attacks.
 """
+import math
 import os
 import re
 
@@ -89,6 +90,7 @@ def load(rid):
     with open(os.path.join(FOLDER, rid + '.yaml'), encoding='utf-8') as f:
         r = yaml.safe_load(f)
     r['atoms'] = parse(r['syllables'], r.get('text', ''))
+    r['notes'] = parse_rhythm(r['rhythm'])[0] if r.get('rhythm') else None
     return r
 
 
@@ -104,23 +106,74 @@ def check(r):
     words = len({a['word'] for a in atoms})
     if written != words:
         errs.append('text has %d words, syllables has %d' % (written, words))
+    if r.get('rhythm'):
+        try:
+            notes, bars = parse_rhythm(r['rhythm'])
+        except ValueError as e:
+            return errs + [str(e)]
+        if len(notes) != len(atoms):
+            errs.append('rhythm has %d notes, the text %d syllables' % (len(notes), len(atoms)))
+        meter = r.get('meter')
+        if meter and any(abs(b - meter) > 1e-6 for b in bars):
+            errs.append('rhythm bars %s are not %s quarters' % (bars, meter))
     return errs
+
+
+# ---------------------------------------------------------------- a suggested rhythm
+DURATIONS = {'w': 4.0, 'h': 2.0, 'q': 1.0, 'e': 0.5, 's': 0.25}
+_TOKEN = re.compile(r'^([whqes])(\.?)(r?)(~?)$')
+
+
+def parse_rhythm(text):
+    """Michael's rhythm notation -> list of notes [{'q': quarters until the next note (rests after it included),
+    'free': a rest or a fermata follows / it is held freely}], and the bars' lengths in quarters.
+    `w h q e s` = whole .. sixteenth, `.` dotted, `r` a rest, `~` a fermata, `|` a bar line."""
+    notes, bars, cur = [], [], 0.0
+    for tok in text.replace('|', ' | ').split():
+        if tok == '|':
+            bars.append(cur)
+            cur = 0.0
+            continue
+        mt = _TOKEN.match(tok)
+        if not mt:
+            raise ValueError('rhythm: %r is not a note (w h q e s, . r ~)' % tok)
+        q = DURATIONS[mt.group(1)] * (1.5 if mt.group(2) else 1.0)
+        cur += q
+        if mt.group(3):                                  # a rest: it lengthens the gap before the next note
+            if notes:
+                notes[-1]['q'] += q
+                notes[-1]['free'] = True
+            continue
+        notes.append({'q': q, 'free': bool(mt.group(4))})
+    if cur:
+        bars.append(cur)
+    return notes, bars
 
 
 # ---------------------------------------------------------------- following the guitar
 class Reciter:
-    """Moves through the syllables, one per attack ("Attack" mode), forgiving the live guitar:
-    - attacks closer than `min_gap` seconds count once (a double trigger);
-    - a breath (a gap longer than `breath` seconds) right after the second-to-last syllable of a phrase means the
-      last one was missed: it is filled in and the next attack starts the next phrase. Never backwards (a pause
-      inside a phrase is phrasing, not a mistake), never past the end of the text;
-    - nudge(+1 / -1) from a key or pedal.
-    Syllables skipped by a resync or a nudge wait in `filled` for the visuals to give them a colour."""
+    """Moves through the recitation, one unit (a syllable, or a word) per attack, forgiving the live guitar.
 
-    def __init__(self, atoms, min_gap=0.07, breath=0.6, slack=1, resync=True):
+    Free (no rhythm): attacks closer than `min_gap` count once; a breath right after the second-to-last syllable
+    of a phrase fills in the missed last one. Never backwards, never past the end.
+
+    Guided (a suggested rhythm, `rhythm` = parse_rhythm notes, one per syllable): the tempo follows the player
+    (the beat = recent gaps / their notated lengths, so rubato, accelerando and ritardando are fine). An attack
+    that comes far too soon for the unit being spoken (under `early` of its expected gap) is a double, ignored; a
+    gap that clearly fits two units (and not one) means one was missed: both are born. Rests and fermatas are
+    free: any length, no tempo learned from them, nothing caught up across them.
+    nudge(+1 / -1) from a key or pedal. Units passed over wait in `filled` for the visuals to give them a colour."""
+
+    def __init__(self, atoms, min_gap=0.07, breath=0.6, slack=1, resync=True, rhythm=None, unit='syllable',
+                 early=0.4, catch_up=True):
         self.atoms, self.min_gap, self.breath, self.slack, self.resync = atoms, min_gap, breath, slack, resync
+        self.rhythm = rhythm if rhythm and len(rhythm) == len(atoms) else None
+        self.unit, self.early, self.catch_up = unit, early, catch_up
         self.pos = 0                      # syllables spoken so far
-        self.last = None
+        self.last = None                  # time of the last unit's attack
+        self.last_unit = None             # (first syllable, end) of the last unit spoken
+        self.beat = None                  # seconds per quarter (guided)
+        self.samples = []
         self.log = []                     # (time, syllable index, note) per spoken syllable
         self.filled = []                  # syllables passed over without an attack (missed, nudged)
 
@@ -131,23 +184,57 @@ class Reciter:
     def _phrase_starts(self):
         return [a['i'] for a in self.atoms if a['phrase_start']] + [len(self.atoms)]
 
+    def _unit_end(self, i):
+        j = i + 1
+        if self.unit == 'word':
+            while j < len(self.atoms) and not self.atoms[j]['word_start']:
+                j += 1
+        return j
+
+    def _span(self, i, j):
+        """Notated quarters from syllable i to syllable j, and whether a rest / fermata lies inside."""
+        notes = self.rhythm[i:j]
+        return sum(n['q'] for n in notes), any(n['free'] for n in notes)
+
     def onset(self, t, note=None):
-        """An attack at time t (seconds). Returns the index of the syllable it spoke, or None."""
+        """An attack at time t (seconds). Returns the syllables it gave birth to (a list; empty = not counted)."""
         if self.last is not None and t - self.last < self.min_gap:
-            return None
+            return []
         gap = None if self.last is None else t - self.last
-        self.last = t
-        if self.resync and gap is not None and gap >= self.breath and 0 < self.pos < len(self.atoms):
+        if self.rhythm and gap is not None and self.last_unit and not self.done:
+            a, b = self.last_unit
+            q, free = self._span(a, b)
+            if self.beat:
+                expect = q * self.beat
+                floor = 0.3 * self.beat if free else self.early * expect
+                if gap < floor:
+                    return []                                 # far too soon for this note: a double
+                if self.catch_up and not free and gap > 1.6 * expect:
+                    e2 = self._unit_end(b)
+                    q2, free2 = self._span(a, e2)
+                    two = q2 * self.beat
+                    if not free2 and e2 < len(self.atoms) and abs(math.log(gap / two)) < 0.18 \
+                            and abs(math.log(gap / two)) < abs(math.log(gap / expect)) - 0.3:
+                        self.filled += list(range(b, e2))     # one was missed: born with this one
+                        self.pos = e2
+            if not free and gap >= self.min_gap and (not self.beat or 0.5 < gap / (q * self.beat) < 2.0):
+                self.samples = (self.samples + [gap / q])[-4:]
+                self.beat = sorted(self.samples)[len(self.samples) // 2]
+        elif not self.rhythm and self.resync and gap is not None and gap >= self.breath \
+                and 0 < self.pos < len(self.atoms):
             nxt = min(s for s in self._phrase_starts() if s >= self.pos)
             if 0 < nxt - self.pos <= self.slack and nxt < len(self.atoms):
-                self.filled += list(range(self.pos, nxt))      # missed the end of a phrase: fill it in
+                self.filled += list(range(self.pos, nxt))     # missed the end of a phrase: fill it in
                 self.pos = nxt
         if self.done:
-            return None
+            return []
+        self.last = t
         i = self.pos
-        self.pos += 1
-        self.log = [e for e in self.log if e[1] < i] + [(t, i, note)]
-        return i
+        j = self._unit_end(i)
+        self.pos = j
+        self.last_unit = (i, j)
+        self.log = [e for e in self.log if e[1] < i] + [(t, k, note) for k in range(i, j)]
+        return list(range(i, j))
 
     def nudge(self, d):
         new = max(0, min(len(self.atoms), self.pos + d))
@@ -156,6 +243,7 @@ class Reciter:
         self.pos = new
         self.log = [e for e in self.log if e[1] < self.pos]
         self.filled = [i for i in self.filled if i < self.pos]
+        self.last_unit = (max(0, self.pos - 1), self.pos) if self.pos else None
 
     def take_filled(self):
         out, self.filled = self.filled, []

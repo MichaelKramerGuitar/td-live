@@ -103,10 +103,10 @@ def onOffToOn(panelValue):
                'btn_gmedium': G.par.Medium}[name]
         names = list(par.menuNames)
         par.val = names[(names.index(par.eval()) + 1) % len(names)]
-    elif name in ('btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'):        # Recitation
+    elif name in ('btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow', 'btn_rrhythm'):        # Recitation
         R = op.Visuals.op('recitation')
         par = {'btn_rtext': R.par.Recitation, 'btn_rview': R.par.View, 'btn_rbirth': R.par.Births,
-               'btn_rflow': R.par.Flow}[name]
+               'btn_rflow': R.par.Flow, 'btn_rrhythm': R.par.Rhythm}[name]
         par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
     elif name == 'btn_rsens':
         R = op.Visuals.op('recitation')

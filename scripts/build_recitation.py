@@ -86,4 +86,8 @@ if not has(R, 'Guard'):
     page(R, 'Recitation').appendFloat('Guard', label='Repeat Guard (s: a new attack no sooner than this)')
     R.par.Guard = 0.11
     R.par.Guard.default = 0.11
+if not has(R, 'Rhythm'):
+    page(R, 'Recitation').appendMenu('Rhythm', label='Rhythm')
+R.par.Rhythm.menuNames = ['guided', 'free']
+R.par.Rhythm.menuLabels = ["Guided (the recitation's suggested rhythm; your tempo)", 'Free (attacks only)']
 REPORT['recitation'] = [o.name + ': ' + o.errors() for o in R.children if o.errors()] or 'ok'

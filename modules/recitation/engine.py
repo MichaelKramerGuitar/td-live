@@ -131,7 +131,9 @@ def reset():
     G = COMP()
     m['det'] = at.Attacks(rate=_rate(), sensitivity=G.par.Sensitivity.eval(), gate_db=G.par.Gate.eval(),
                           min_gap=G.par.Guard.eval() if hasattr(G.par, 'Guard') else 0.11)
-    m['rec'] = rc.Reciter(lay['atoms']) if lay else None
+    guided = G.par.Rhythm.eval() == 'guided' if hasattr(G.par, 'Rhythm') else True
+    notes = lay['r'].get('notes') if (lay and guided) else None
+    m['rec'] = rc.Reciter(lay['atoms'], rhythm=notes, unit=G.par.Births.eval()) if lay else None
     m['births'] = {}                       # syllable -> (audio time born, colour, final colour fixed?)
     m['last_col'] = (0.85, 0.85, 0.85)
     m['vib'] = (0, 0.0)
@@ -194,18 +196,14 @@ def tick():
     hits = []
     if g is not None and g.numChans and g.numSamples:
         hits = det.feed(g.numpyArray()[0])
-    word = G.par.Births.eval() == 'word'
-    for t, strength in hits + [(det.t, 1.0)] * m.pop('fake_hits', 0):
-        i = rec.onset(t)
-        if i is None:
+    fakes = m.pop('fake_hits', 0)
+    for t, strength in hits + [(det.t + 1e-3 * k, 1.0) for k in range(fakes)]:
+        born = rec.onset(t)                        # a syllable, or a word; [] = a double (or the end)
+        if not born:
             continue
-        born = [i]
-        if word:                                   # one attack births the whole word
-            while not rec.done and not lay['atoms'][rec.pos]['word_start']:
-                born.append(_advance(rec, t))
         for j in born:
             m['births'][j] = [t, m['last_col'], False, strength]
-        m['vib'] = (_string_of(lay, i), 1.0)
+        m['vib'] = (_string_of(lay, born[0]), 1.0)
     for j in rec.take_filled():                    # passed over (a missed attack, the pedal): still shown
         m['births'].setdefault(j, [det.t, m['last_col'], True, 0.4])
     col = _note_colour()
@@ -218,13 +216,6 @@ def tick():
                 b[2] = True
     s, a = m['vib']
     m['vib'] = (s, det.level())
-
-
-def _advance(rec, t):
-    i = rec.pos
-    rec.pos += 1
-    rec.log.append((t, i, None))
-    return i
 
 
 def _string_of(lay, i):

@@ -27,6 +27,24 @@ def play(r, phrase_lengths, eighth=0.25, breath=0.8, drop=(), double=()):
     return rec
 
 
+def guided(r, times):
+    rec = rc.Reciter(r['atoms'], rhythm=r['notes'])
+    born = []
+    for t in times:
+        born += rec.onset(t)
+    return rec, born + rec.take_filled()
+
+
+def rhythm_times(r, beat=0.5, drift=1.0, fermata=0.0):
+    """The attack times of the suggested rhythm at `beat` s per quarter, each note's beat x `drift` (rubato)."""
+    t, out = 0.25, []
+    for n in r['notes']:
+        out.append(t)
+        t += n['q'] * beat + (fermata if n['free'] else 0.0)
+        beat *= drift
+    return out
+
+
 def lengths(r):
     out = {}
     for a in r['atoms']:
@@ -76,8 +94,8 @@ def test_the_last_words_are_never_skipped():
     rec = rc.Reciter(r['atoms'])
     for k in range(25):                                    # up to "if we", then a long pause
         rec.onset(k * 0.25)
-    assert rec.onset(25 * 0.25 + 2.0) == 25                 # "were" ...
-    assert rec.onset(26 * 0.25 + 2.0) == 26 and rec.done    # ... "gone." still spoken
+    assert rec.onset(25 * 0.25 + 2.0) == [25]               # "were" ...
+    assert rec.onset(26 * 0.25 + 2.0) == [26] and rec.done  # ... "gone." still spoken
 
 
 def test_nudge():
@@ -85,7 +103,7 @@ def test_nudge():
     rec = rc.Reciter(r['atoms'])
     rec.onset(0.0)
     rec.nudge(+2)
-    assert rec.onset(0.3) == 3
+    assert rec.onset(0.3) == [3]
     rec.nudge(-1)
     assert rec.pos == 3
 
@@ -127,3 +145,45 @@ def test_calligram_fills_the_guitar():
             assert any(x0 - slack <= p['x'] and p['x'] + p['w'] <= x1 + slack for x0, x1 in shape['spans'](*p['band']))
     down = rc.calligram_layout(r['atoms'], meas, shape, rc.fit_calligram(r['atoms'], meas, shape, 'down'), 'down')[0]
     assert down[0]['y'] > down[-1]['y']                          # down: "Living" at the top, "gone." at the bottom
+
+
+
+def test_the_suggested_rhythm_fits():
+    r = good_life()
+    assert rc.check(r) == []
+    assert len(r['notes']) == 27
+    assert [n['q'] for n in r['notes']][4] == 2.0 and r['notes'][24]['free'] and r['notes'][24]['q'] == 4.0
+
+
+def test_guided_rubato_ignores_doubles():
+    r = good_life()
+    for drift in (1.0, 0.97, 1.03):                       # steady, accelerando, ritardando
+        times = rhythm_times(r, 0.5, drift)
+        doubles = [t + 0.15 * 0.5 * r['notes'][k]['q'] for k, t in enumerate(times) if k % 3 == 1]
+        rec, born = guided(r, sorted(times + doubles))
+        assert rec.done and born == list(range(27)), drift
+
+
+def test_guided_fermata_any_length():
+    r = good_life()
+    for f in (0.0, 4.0):                                   # no extra hold, or four more seconds on "we"
+        rec, born = guided(r, rhythm_times(r, 0.5, 1.0, f))
+        assert rec.done and born == list(range(27))
+
+
+def test_guided_catches_one_missed_note():
+    r = good_life()
+    times = rhythm_times(r, 0.5)
+    del times[10]                                          # "fill" never detected
+    rec, born = guided(r, times)
+    assert rec.done and sorted(born) == list(range(27))
+
+
+def test_guided_word_mode():
+    r = good_life()
+    rec = rc.Reciter(r['atoms'], rhythm=r['notes'], unit='word')
+    starts = [a['i'] for a in r['atoms'] if a['word_start']]
+    times = rhythm_times(r, 0.5)
+    for i in starts:
+        rec.onset(times[i])
+    assert rec.done

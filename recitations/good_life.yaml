@@ -10,6 +10,9 @@ source: >-
 text: Living a good life is to strive to fill the world with all that human stuff that wouldn't be there if we were gone.
 # - splits syllables, space splits words, | is a breath; UPPERCASE = stressed (as Michael says it).
 syllables: LIV-ing a GOOD LIFE | is to STRIVE | to FILL the WORLD | with ALL that HU-man STUFF | that WOULD-n't be THERE | if WE were GONE
+# The suggested rhythm (Michael), colla voce: w h q e s, . dotted, r rest, ~ fermata, | bar. The tempo is yours.
+rhythm: q q q q | h q q | q q q q | q q q q | q q q q | q q q q | h h | hr h | w
+meter: 4
 shape: calligram    # calligram (the words fill the Loog's outline; the headstock is a colour wheel), guitar (3D) or grow (a plant)
 flow: down          # calligram: down (reads as a poem, from the headstock) or up (grows toward the headstock)
 guitar: loog_mini
