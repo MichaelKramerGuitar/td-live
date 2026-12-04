@@ -79,10 +79,29 @@ colour. The rows space themselves to fill the frame (tall for 9:16, wide for 16:
 *Offline prototype (`scripts/proto_recitation.py`): after the 1st, 3rd and 5th breaths, finished, and a rehearsal
 view with the text still to come shown faintly. Fake attacks, palette colours.*
 
+## In TouchDesigner (Mode = Recitation)
+
+`visuals/recitation` (scripts/build_recitation.py): `engine` (modules/recitation/engine.py) runs each frame in this
+mode: the guitar's newest audio -> `tools/attacks.py` (pick attacks: a jump in high-frequency energy against the
+last ~90 ms, over a level gate, at most one per 70 ms; and the envelope: attack / sustain / release) -> the
+Reciter -> each new syllable coloured by the note's pitch (op.Analysis, spelled from the chart's current chord;
+fixed within 0.25 s of the attack, as the pitch arrives a little after the pick). The syllables are two Text TOPs
+(Segoe UI regular, and bold at 1.3x for stressed ones) placed once per text through `spec_reg` / `spec_bold`
+(left end of the baseline, pixels from the bottom; widths from `evalTextSize`). `data` (a Script TOP) packs the
+state into a small float texture; `draw` (modules/recitation/draw.frag) draws the faint outline, soundhole and
+strings, the colour wheel, and the words (spoken ones in their colour, the newest scaled by its envelope, a ring at
+each attack; rehearsal shows the rest faintly).
+
+Window (mode row): RECITATION (which text), VIEW (Reveal / Rehearsal / Secret), ONE ATTACK = (Syllable / Word),
+FLOW (Down / Up), SENSITIVITY (Low / Normal / High / Max), TEXT (Restart). Rehearse / Record start the text from
+its first syllable. The pedal: PageDown / Right = a syllable forward, PageUp / Left = back. A take's info file and
+the export title use the recitation's title and author. More settings: `visuals/recitation` › Recitation (gate dB,
+pitch confidence for colour, ghost / outline alpha, string vibration, brightness).
+
 ## Next
 
-1. The TDlive mode: Mode = Recitation, a Recitation menu like Chart, the attack detector + envelope follower, the
-   calligram drawn live (and the 3D guitar / the plant as alternatives), Reveal / Rehearsal (ghost text).
+1. Tune the detector on the Loog (sensitivity, gate) and the look (mint, sizes) by eye; the 3D guitar and the plant
+   as live alternatives.
 2. Interject: a key / the pedal drops the recitation over any mode's visuals, then hands back.
 3. More shapes (concrete poetry per text), more modes (Accent: stressed syllables only), the two slips of paper as a
    two-voice recitation (low strings / high strings).

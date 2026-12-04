@@ -265,3 +265,9 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   across; neck; soundhole as negative space), fitted to the largest font size, words breaking between syllables;
   the headstock is a colour wheel gaining a wedge per syllable; flow down (reads as a poem) or up. A lone syllable
   may overhang the faint outline by 15% (strict fitting left the body sparse). scripts/proto_calligram.py. 48 tests.
+- **2026-12-04 — session 9d (branch `recitation`).** Recitation mode built in TouchDesigner (Mode = Recitation):
+  tools/attacks.py (attack detector + envelope, tested on synthetic plucks / slides / noise), modules/recitation
+  (engine, data Script TOP, draw.frag over two Text TOPs), window row (RECITATION VIEW ONE-ATTACK FLOW SENSITIVITY
+  TEXT), pedal nudge in this mode, Rehearse/Record restart the text, take title = the recitation. 30 fps. Tested
+  with fake attacks, then Michael's own playing drove it live. Michael's computer is on the `recitation` branch.
+  Text TOP spec tables: x, y = the left end of the baseline in pixels from the bottom.
