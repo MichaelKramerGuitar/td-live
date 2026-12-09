@@ -50,6 +50,17 @@ def sens_label():
 def onOffToOn(panelValue):
     name = panelValue.owner.name
     S = op.Show
+    P = S.op('picker').module                      # dropdowns (modules/show/picker.py)
+    if name.startswith('pick_row'):
+        P.pick_row(int(name[8:]))
+        return
+    if P.is_open():
+        was = P.M()['open']
+        P.close()
+        if was == name:                            # the same button again: just close
+            return
+    if P.open_for(name):
+        return
     if name == 'btn_rehearse':
         L().stop() if L().state() != 'idle' else L().start('rehearse')
     elif name == 'btn_record':

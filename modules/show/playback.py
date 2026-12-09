@@ -84,9 +84,9 @@ def select_newest():
     S().store('take_selected', t[0] if t else None)
 
 
-def label():
-    """The selected take as 'Nov 22 · 17:51' (the TAKE caption says what it is)."""
-    sel = selected()
+def label(sel=None):
+    """A take (default: the selected one) as 'Nov 22 · 17:51' (the TAKE caption says what it is)."""
+    sel = sel or selected()
     if not sel:
         return 'none'
     parts = os.path.basename(sel)[:-4].split('_')    # 20261121_153012_landscape_landscape_720

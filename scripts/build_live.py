@@ -544,7 +544,7 @@ CTRL_H = PAD * 2 + len(ROWS) * (CAP_H + BTN_H) + (len(ROWS) - 1) * ROW_GAP
 pn = ensure(SH, containerCOMP, 'panel', 200, 0)
 pn.par.w, pn.par.h = PANEL_W, CTRL_H + MON_H + HEAD_H
 pn.par.bgcolorr, pn.par.bgcolorg, pn.par.bgcolorb = BG
-for old in [c for c in pn.children if c.name.startswith(('btn_', 'cap_')) or c.name in ('export_status', 'header')]:
+for old in [c for c in pn.children if c.name.startswith(('btn_', 'cap_')) or c.name in ('export_status', 'header', 'picker')]:
     old.destroy()
 
 mon = ensure(pn, containerCOMP, 'monitor', 0, 0)
@@ -784,8 +784,84 @@ LABELS = {
 }
 for bn, ex in LABELS.items():
     pn.op(bn).op('label').par.text.expr = ex
+# ---------------------------------------------------------------- dropdowns (modules/show/picker.py)
+PK = synced(SH, textDAT, 'picker', 'modules/show/picker.py', 600, 0).module
+PROWS, PROW_H, PLIST_W = PK.ROWS, PK.ROW_H, PK.LIST_W
+pk = pn.create(containerCOMP, 'picker')
+pk.nodeX, pk.nodeY = 0, 400
+pk.par.w, pk.par.h = PLIST_W, (PROWS + 1) * PROW_H + 8
+pk.par.display = False
+if hasattr(pk.par, 'layer'):
+    pk.par.layer = 10
+pbg = pk.create(rectangleTOP, 'bg')
+pbg.par.outputresolution = 'custom'
+pbg.par.resolutionw, pbg.par.resolutionh = PLIST_W, (PROWS + 1) * PROW_H + 8
+pbg.par.sizeunit = 'fraction'
+pbg.par.sizex = pbg.par.sizey = 1
+pbg.par.cornerradiusunit = 'pixels'
+pbg.par.cornerradius = 8
+pbg.par.borderwidthunit = 'pixels'
+pbg.par.borderwidth = 1
+pbg.par.fillcolorr, pbg.par.fillcolorg, pbg.par.fillcolorb = 0.075, 0.08, 0.10
+pbg.par.borderr, pbg.par.borderg, pbg.par.borderb = 0.30, 0.32, 0.40
+pbg.par.bgalpha = 0
+pk.par.top = pbg.path
+PH = (PROWS + 1) * PROW_H + 8
+PICK_ROWS = []
+for i in range(-1, PROWS):
+    nm = 'pick_search' if i < 0 else 'pick_row%d' % i
+    rw = pk.create(containerCOMP, nm)
+    rw.nodeX, rw.nodeY = 150 * (i + 1), 0
+    rw.par.x, rw.par.y, rw.par.w, rw.par.h = 4, PH - 4 - (i + 2) * PROW_H, PLIST_W - 8, PROW_H
+    rb = rw.create(rectangleTOP, 'bg')
+    rb.par.outputresolution = 'custom'
+    rb.par.resolutionw, rb.par.resolutionh = PLIST_W - 8, PROW_H
+    rb.par.sizeunit = 'fraction'
+    rb.par.sizex = rb.par.sizey = 1
+    rb.par.cornerradiusunit = 'pixels'
+    rb.par.cornerradius = 5
+    rb.par.bgalpha = 0
+    rt = rw.create(textTOP, 'label')
+    rt.inputConnectors[0].connect(rb)
+    rt.par.outputresolution = 'custom'
+    rt.par.resolutionw, rt.par.resolutionh = PLIST_W - 8, PROW_H
+    rt.par.font, rt.par.fontsizex = FONT, FONT_SIZE - 1
+    rt.par.alignx, rt.par.aligny = 'left', 'center'
+    rt.par.positionunit = 'pixels'
+    rt.par.positionx = 10
+    rt.par.bgalpha = 0
+    rw.par.top = rt.path
+    if i < 0:
+        rb.par.fillcolorr, rb.par.fillcolorg, rb.par.fillcolorb = 0.11, 0.12, 0.15
+        rt.par.text.expr = "op.Show.op('picker').module.search_text() if absTime.frame else ''"
+        for ch in 'rgb':
+            getattr(rt.par, 'fontcolor' + ch).expr = "0.93 if op.Show.op('picker').module.M()['query'] else 0.5"
+    else:
+        rt.par.text.expr = "op.Show.op('picker').module.row_label(%d) if absTime.frame else ''" % i
+        st = "op.Show.op('picker').module.row_state(%d)" % i
+        for k, ch in enumerate('rgb'):
+            getattr(rb.par, 'fillcolor' + ch).expr = '%r if %s == 2 else (%r if parent().panel.rollover else %r)' % (
+                (0.20, 0.36, 0.62)[k], st, HOVER[k], (0.075, 0.08, 0.10)[k])
+            getattr(rt.par, 'fontcolor' + ch).val = 0.93
+        rw.par.display.expr = '%s > 0 if absTime.frame else False' % st
+        PICK_ROWS.append(rw)
+pkeys = ensure(SH, keyboardinDAT, 'picker_keys', 600, -150)
+pkeys.par.maxlines = 20
+pkx = ensure(SH, datexecuteDAT, 'picker_keyexec', 800, -150)
+pkx.text = ("# Keys for an open dropdown (modules/show/picker.py): the newest row of picker_keys, on key down.\n"
+            "def onTableChange(dat):\n"
+            "    P = op.Show.op('picker').module\n"
+            "    if dat.numRows < 2 or not P.is_open():\n"
+            "        return\n"
+            "    r = {dat[0, c].val: dat[dat.numRows - 1, c].val for c in range(dat.numCols)}\n"
+            "    if str(r.get('state', '1')).lower() in ('0', 'up', 'false'):\n"
+            "        return\n"
+            "    P.key(r.get('key', ''), r.get('character', ''))\n"
+            "    return\n")
+pkx.par.dat = pkeys.path
+pkx.par.tablechange = True
 btns = synced(SH, panelexecuteDAT, 'buttons', 'modules/show/buttons.py', 400, 0)
-btns.par.panels = ' '.join(pn.op(bn).path for bn, _ in BUTTONS)
+btns.par.panels = ' '.join([pn.op(bn).path for bn, _ in BUTTONS] + [r.path for r in PICK_ROWS])
 btns.par.panelvalue = 'select'
 btns.par.offtoon = True
 win = ensure(SH, windowCOMP, 'window', 400, -150)

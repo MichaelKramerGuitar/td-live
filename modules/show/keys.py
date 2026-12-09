@@ -13,6 +13,8 @@ def L():
 
 def onOffToOn(channel, sampleIndex, val, prev):
     n = channel.name
+    if op.Show.op('picker').module.is_open():          # a dropdown is open: keys are for its search
+        return
     if n.endswith('space'):
         L().toggle()
         run("op('/').time.play = True", delayMilliSeconds=60)   # Space in the editor also pauses the timeline
