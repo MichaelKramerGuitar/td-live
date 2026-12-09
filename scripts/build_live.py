@@ -482,7 +482,7 @@ PANEL_W, MON_H, HEAD_H = 960, 540, 34
 PAD, CAP_H, BTN_H, ROW_GAP, GAP, GROUP_GAP = 12, 15, 34, 6, 6, 22
 FONT, FONT_SIZE = 'Segoe UI', 15
 BG = (0.055, 0.058, 0.07)
-CAP = {'btn_hhero': 'HERO', 'btn_hlook': 'LOOK', 'btn_hmorph': 'MORPH (KEY CHANGE)', 'btn_hcredit': 'PHOTO CREDIT', 'btn_rtext': 'RECITATION', 'btn_rview': 'VIEW', 'btn_rbirth': 'ONE ATTACK =', 'btn_rflow': 'FLOW', 'btn_rrhythm': 'RHYTHM', 'btn_rsens': 'SENSITIVITY', 'btn_rguard': 'REPEAT GUARD', 'btn_rrestart': 'TEXT', 'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
+CAP = {'btn_hhero': 'HERO', 'btn_hlook': 'LOOK', 'btn_hmorph': 'MORPH (KEY CHANGE)', 'btn_hcredit': 'PHOTO CREDIT', 'btn_hedges': 'PORTRAIT EDGES', 'btn_rtext': 'RECITATION', 'btn_rview': 'VIEW', 'btn_rbirth': 'ONE ATTACK =', 'btn_rflow': 'FLOW', 'btn_rrhythm': 'RHYTHM', 'btn_rsens': 'SENSITIVITY', 'btn_rguard': 'REPEAT GUARD', 'btn_rrestart': 'TEXT', 'btn_xtitle': 'TITLE', 'btn_xhuman': 'HUMAN', 'btn_stage': 'STAGE', 'btn_spout': 'SHARE', 'btn_meter': 'METER', 'btn_chart': 'CHART', 'btn_key': 'KEY', 'btn_tempo': 'TEMPO', 'btn_mode': 'MODE', 'btn_me': 'ME',
        'btn_camera': 'CAMERA', 'btn_format': 'FORMAT', 'btn_take': 'TAKE', 'btn_clickv': 'CLICK',
        'btn_clickevery': 'EVERY', 'btn_ncaption': 'CAPTION', 'btn_nmap': 'HARMONIC MAP', 'btn_nnames': 'NOTE NAMES',
        'btn_ndo': 'HARMONY CIRCLES', 'btn_nphrasing': 'PHRASING', 'btn_gview': 'CAMERA', 'btn_gprot': 'TRAVELLER', 'btn_ggrid': 'GRID',
@@ -490,7 +490,7 @@ CAP = {'btn_hhero': 'HERO', 'btn_hlook': 'LOOK', 'btn_hmorph': 'MORPH (KEY CHANG
        'btn_gpstyle': 'PARTICLES', 'btn_gaview': 'SHOW',
        'btn_mthick': 'THICKNESS', 'btn_mpress': 'PRESSURE', 'btn_mair': 'AIR POCKETS', 'btn_mswirl': 'SWIRL',
        'btn_mhawk': 'HAWKING RADIATION', 'btn_mhole': 'BLACK HOLE SIZE'}
-GROW = {'btn_hhero', 'btn_hlook', 'btn_hmorph', 'btn_hcredit', 'btn_rtext', 'btn_xtitle', 'btn_xhuman', 'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
+GROW = {'btn_hedges', 'btn_hhero', 'btn_hlook', 'btn_hmorph', 'btn_hcredit', 'btn_rtext', 'btn_xtitle', 'btn_xhuman', 'btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole', 'btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview', 'btn_gprot', 'btn_gview', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption', 'btn_chart', 'btn_mode', 'btn_take', 'btn_record', 'btn_rehearse', 'btn_me', 'btn_ncaption', 'btn_nmap',
         'btn_nnames', 'btn_ndo', 'btn_nphrasing'}
 ROWS = [   # groups of buttons per row
     [['btn_chart', 'btn_key', 'btn_tempo_down', 'btn_tempo', 'btn_tempo_up', 'btn_meter'], ['btn_rehearse', 'btn_record']],
@@ -501,7 +501,7 @@ ROWS = [   # groups of buttons per row
         'galaxy': [['btn_gtex', 'btn_gmedium', 'btn_gpstyle', 'btn_gaview'],
                    ['btn_gview', 'btn_gprot', 'btn_ggrid', 'btn_gtether', 'btn_gnames', 'btn_gcaption']],
         'recitation': [['btn_rtext', 'btn_rview', 'btn_rbirth', 'btn_rflow'], ['btn_rrhythm', 'btn_rsens', 'btn_rguard', 'btn_rrestart']],
-        'heroes': [['btn_hhero', 'btn_hlook', 'btn_hmorph'], ['btn_hcredit']],
+        'heroes': [['btn_hhero', 'btn_hlook', 'btn_hmorph'], ['btn_hedges', 'btn_hcredit']],
     },
     {   # a second mode row (Harmony Galaxy: the Medium's settings, shown when Texture = Fluid and Medium = Harmony)
         'galaxy': [['btn_mthick', 'btn_mpress', 'btn_mair', 'btn_mswirl', 'btn_mhawk', 'btn_mhole']],
@@ -518,7 +518,7 @@ for _row in ROWS:
                     MODE_ONLY[_b] = _mode
 WIDEST = {   # the widest text each button can show (sets its width)
     'btn_hhero': ['Auto: Kenny Barron'], 'btn_hlook': ['Calabi-Yau', 'Attractors'], 'btn_hmorph': ['On the chord', '4 bars'],
-    'btn_hcredit': ['On', 'Off'],
+    'btn_hcredit': ['On', 'Off'], 'btn_hedges': ['Points', 'Lines'],
     'btn_rtext': ['A Good Life xx'], 'btn_rview': ['Rehearsal'], 'btn_rbirth': ['Syllable'], 'btn_rflow': ['Down', 'Up'],
     'btn_rrhythm': ['Guided'], 'btn_rsens': ['Normal'], 'btn_rguard': ['Longest'], 'btn_rrestart': ['Restart'],
     'btn_chart': list(op.Song.par.Chart.menuLabels) or ['no chart'],
@@ -757,6 +757,7 @@ LABELS = {
     'btn_hlook': "op.Visuals.op('heroes').par.Look.menuLabels[op.Visuals.op('heroes').par.Look.menuIndex]",
     'btn_hmorph': "op.Show.op('buttons').module.morph_label()",
     'btn_hcredit': "'On' if op.Visuals.op('heroes').par.Credit else 'Off'",
+    'btn_hedges': "op.Visuals.op('heroes').par.Edges.eval().capitalize()",
     'btn_rbirth': "op.Visuals.op('recitation').par.Births.eval().capitalize()",
     'btn_rflow': "op.Visuals.op('recitation').par.Flow.eval().capitalize()",
     'btn_rrhythm': "op.Visuals.op('recitation').par.Rhythm.eval().capitalize()",

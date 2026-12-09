@@ -1,8 +1,10 @@
-# Heroes mode engine (visuals/heroes): the hero's outline lit by a shape that follows the harmony.
+# Heroes mode engine (visuals/heroes): the hero's edges (points or lines) with a shape floating over them that
+# follows the harmony and is lit by the melody.
 # Each frame (tick, only while the mode shows): the song's place -> local key -> role (home / major-third cohort /
 # minor-third cohort / near / far) -> shape (tools/hero_scene: attractor orbit or Calabi-Yau, morphing on a key
-# change over Morph bars) -> two accumulation images (light, line) -> data (Script TOP) -> draw.frag tints them.
-# Energy comes from the playing (Analysis level), tension from the harmony (tools/journey.tension).
+# change over Morph bars). Every note you play (Analysis pitch follower) sends a comet through the shape in its
+# palette colour (spelled in the current chord-scale, like the galaxy's whisp). data: r shape, g portrait;
+# notes: the comets' colours. draw.frag tints and adds them. Energy from the level, tension from the harmony.
 import math
 import sys
 import time
@@ -81,6 +83,7 @@ def scene():
                 m['credit'] = 'No photo for %s: put it at %s' % (m['name'], h.get('portrait'))
         m['morph'] = hs.Morph()
         m['col_from'] = m['col_to'] = None
+        m['notes'] = []
     return m['scene']
 
 
@@ -116,11 +119,38 @@ def _colour(note):
         return (0.7, 0.7, 0.7)
 
 
-def _level():
+def _listen():
     try:
-        return float(op.Analysis.op('out')['level'].eval())
+        a = op.Analysis.op('out')
+        return float(a['clarity'].eval()), float(a['level'].eval()), float(a['midi'].eval())
     except Exception:
-        return 0.0
+        return 0.0, 0.0, 0.0
+
+
+def _spell(pc):
+    import harmony as h
+    tones = op.Song.op('tones')
+    names = {h.pc(r[0].val): r[0].val for r in tones.rows()[1:]} if tones is not None and tones.numRows > 1 else {}
+    return names.get(pc) or ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'][pc]
+
+
+def _hear(m, now, clarity, level, midi):
+    """A new note (a new pitch, or the same pitch struck again) -> a comet in its colour."""
+    import hero_scene as hs
+    notes = m.setdefault('notes', [])
+    prev = m.get('prev_level', 0.0)
+    m['prev_level'] = level
+    if clarity < COMP().par.Clarity.eval() or level < 0.04 or midi <= 0:
+        m['last_pc'] = None
+        return
+    pc = int(round(midi)) % 12
+    last_t = notes[-1].t0 if notes else -9.0
+    struck = level > prev * 1.6 and now - last_t > 0.12
+    if pc != m.get('last_pc') or struck:
+        lv = min(1.0, level * 3.0 * COMP().par.Response.eval())
+        notes.append(hs.Note(now, _colour(_spell(pc)), midi, lv))
+        m['last_pc'] = pc
+    m['notes'] = [n for n in notes if now - n.t0 < n.life][-64:]
 
 
 def tick():
@@ -144,12 +174,13 @@ def tick():
     role = at.role_of_key(home, local)
     tension = min(1.0, j.tension(home, local, cur.symbol.split('/')[0], depth=info['depth'])[0] / 6.0)
     m['tension_s'] = m.get('tension_s', tension) + (tension - m.get('tension_s', tension)) * min(1.0, dt * 2.0)
-    # energy: fast up, slow down (the light blooms on a phrase and settles in the rests)
-    target = min(1.0, max(0.0, (_level() - 0.02) * 5.0 * H.par.Response.eval()))
+    # energy: fast up, slow down (the shape breathes with a phrase and settles in the rests)
+    clarity, level, midi = _listen()
+    _hear(m, now, clarity, level, midi)
+    target = min(1.0, max(0.0, (level - 0.02) * 5.0 * H.par.Response.eval()))
     e = m.get('energy', 0.0)
     e += (target - e) * min(1.0, dt * (12.0 if target > e else 1.2))
     m['energy'] = e
-    m['phase'] = m.get('phase', 0.0) + dt * (25.0 + 140.0 * e)
     bar_s = s.beats_per_bar * 60.0 / max(1.0, op.Song.par.Tempo.eval())
     look = H.par.Look.eval()
     S, u = m['morph'](look, role, m['tension_s'], now, H.par.Morph.eval() * bar_s)
@@ -158,30 +189,39 @@ def tick():
         m['col_from'] = m.get('col_shown') or col
         m['col_to'] = col
     cf = m['col_from'] or col
-    shown = tuple(cf[i] * (1 - u) + col[i] * u for i in range(3))
-    m['col_shown'] = shown
-    W = int(op.Config.par.Width.eval() * (0.5 if H.par.Quality == 'half' else 1.0))
-    Hh = int(op.Config.par.Height.eval() * (0.5 if H.par.Quality == 'half' else 1.0))
-    light, line = sc.splat(look, S, e, m['tension_s'], now, m['phase'], W, Hh)
+    m['col_shown'] = tuple(cf[i] * (1 - u) + col[i] * u for i in range(3))
+    q = 0.5 if H.par.Quality == 'half' else 1.0
+    W, Hh = int(op.Config.par.Width.eval() * q), int(op.Config.par.Height.eval() * q)
+    light, rgb = sc.frame(S, e, m['tension_s'], now, m['notes'], W, Hh, size=H.par.Shapesize.eval())
     nz = light[light > 0]
     pk = float(np.percentile(nz[::5], 99.5)) if nz.size else 1.0
     m['peak'] = m.get('peak', pk) + (pk - m.get('peak', pk)) * min(1.0, dt * 3.0)
-    lz = line[line > 0]
-    lpk = float(np.percentile(lz, 90)) if lz.size else 1.0
-    m['light'], m['line'], m['lpk'] = light, line, max(1e-6, lpk)
+    m['light'], m['rgb'] = light, rgb
+    m['portrait'] = sc.portrait(H.par.Edges.eval(), W, Hh)
     m['info'] = (local, role, look)
 
 
 def data():
-    """RGBA float texture: r light (/ peak), g line, row 0 at the bottom (TouchDesigner's way up)."""
+    """RGBA float texture: r the shape's light (/ peak), g the portrait's edges; row 0 at the bottom."""
     m = M()
     light = m.get('light')
     if light is None:
         return np.zeros((2, 2, 4), np.float32)
     out = np.zeros(light.shape + (4,), np.float32)
     out[..., 0] = np.flipud(light) / max(1e-6, m.get('peak', 1.0))
-    out[..., 1] = np.clip(np.flipud(m['line']) / m['lpk'], 0, 1)
+    out[..., 1] = np.flipud(m['portrait'])
     out[..., 3] = 1.0
+    return out
+
+
+def notes_data():
+    """RGBA float texture: the melody's comets, already in their colours."""
+    m = M()
+    rgb = m.get('rgb')
+    if rgb is None:
+        return np.zeros((2, 2, 4), np.float32)
+    out = np.ones(rgb.shape[:2] + (4,), np.float32)
+    out[..., :3] = np.flipud(rgb)
     return out
 
 
@@ -192,8 +232,7 @@ def U(name):
         c = m.get('col_shown') or (0.7, 0.7, 0.7)
         return (c[0], c[1], c[2], m.get('energy', 0.0))
     H = COMP()
-    look = H.par.Look.eval()
-    return (H.par.Brightness.eval(), 8.0, H.par.Linealpha.eval() if look == 'calabiyau' else 0.0, 0.0)
+    return (H.par.Brightness.eval(), 8.0, H.par.Portraitalpha.eval(), H.par.Shapealpha.eval())
 
 
 def credit():

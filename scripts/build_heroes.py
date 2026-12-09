@@ -1,7 +1,8 @@
 # Build the "Heroes" mode (visuals/heroes): a hero's portrait outline, lit by a shape that follows the harmony.
 # Run by build_live.py (needs its helpers: ensure, synced, page, has).
 #   engine (modules/heroes/engine.py, tools/hero_scene.py): song place -> key role -> shape (morphing) -> light
-#   data (Script TOP: engine.data()) -> draw (GLSL: modules/heroes/draw.frag) -> glow -> + credit -> out1
+#   data (Script TOP: shape light + portrait edges) + notes (Script TOP: the melody's comets)
+#     -> draw (GLSL: modules/heroes/draw.frag) -> glow -> + credit -> out1
 V = op('/project1/visuals')
 HR = ensure(V, baseCOMP, 'heroes', 0, -1000)
 W, H = 'op.Config.par.Width', 'op.Config.par.Height'
@@ -22,6 +23,20 @@ if not has(HR, 'Hero'):
                  ('Credit', True)):
         HR.par[k] = v
         HR.par[k].default = v
+if not has(HR, 'Edges'):
+    pg = page(HR, 'Heroes')
+    pg.appendMenu('Edges', label='Portrait Edges')
+    pg.appendFloat('Portraitalpha', label='Portrait (alpha)')
+    pg.appendFloat('Shapesize', label='Shape Size (of the frame)')
+    pg.appendFloat('Shapealpha', label='Shape (alpha)')
+    pg.appendFloat('Clarity', label='Melody: Pitch Confidence Needed (0..1)')
+    for k, v in (('Portraitalpha', 0.65), ('Shapesize', 0.8), ('Shapealpha', 0.8), ('Clarity', 0.6)):
+        HR.par[k] = v
+        HR.par[k].default = v
+    HR.par.Edges = 'lines'
+if has(HR, 'Linealpha'):
+    HR.par.Linealpha.destroy()
+HR.par.Edges.menuNames, HR.par.Edges.menuLabels = ['lines', 'points'], ['Lines', 'Points']
 HR.par.Look.menuNames, HR.par.Look.menuLabels = ['attractor', 'calabiyau'], ['Attractors', 'Calabi-Yau']
 HR.par.Quality.menuNames, HR.par.Quality.menuLabels = ['half', 'full'], ['Half resolution (fast)', 'Full resolution']
 
@@ -30,6 +45,10 @@ synced(HR, textDAT, 'data_callbacks', 'modules/heroes/data.py', -400, -150)
 dt_ = ensure(HR, scriptTOP, 'data', 0, 0)
 dt_.par.callbacks = HR.op('data_callbacks').path
 dt_.par.format = 'rgba32float'
+synced(HR, textDAT, 'notes_callbacks', 'modules/heroes/notes.py', -400, -450)
+nt_ = ensure(HR, scriptTOP, 'notes', 0, -150)
+nt_.par.callbacks = HR.op('notes_callbacks').path
+nt_.par.format = 'rgba32float'
 fr = synced(HR, textDAT, 'draw_frag', 'modules/heroes/draw.frag', 150, 250)
 dr = HR.op('draw')
 if dr is None:
@@ -40,6 +59,7 @@ dr.par.outputresolution = 'custom'
 dr.par.resolutionw.expr, dr.par.resolutionh.expr = W, H
 dr.par.format = 'rgba16float'
 dr.inputConnectors[0].connect(dt_)
+dr.inputConnectors[1].connect(nt_)
 dr.par.vec0name, dr.par.vec1name = 'uColour', 'uTone'
 for i, nm in ((0, 'colour'), (1, 'tone')):
     for j, ch in enumerate('xyzw'):
@@ -79,6 +99,7 @@ tk.text = ("# Heroes mode, each frame: the light (only while the mode is showing
            "    if op.Show.par.Mode == 'heroes':\n"
            "        op('engine').module.tick()\n"
            "        op('data').cook(force=True)\n"
+           "        op('notes').cook(force=True)\n"
            "    return\n")
 tk.par.framestart = True
 tk.par.active = True

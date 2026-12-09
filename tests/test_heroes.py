@@ -81,7 +81,12 @@ def test_scene_morphs_and_splats():
     _, u = m('attractor', 'home', 0.0, 14.0, 2.0)         # a new look switches
     assert u == 1.0
     ring = np.stack([np.cos(np.linspace(0, 6.28, 400)) * 0.3 + 0.5, np.sin(np.linspace(0, 6.28, 400)) * 0.3 + 0.5], 1)
-    sc = hs.Scene({'points': ring, 'weight': np.ones(400), 'kind': np.zeros(400, int), 'size': (1.0, 1.0)})
+    sc = hs.Scene({'points': ring, 'weight': np.ones(400), 'kind': np.zeros(400, int), 'size': (1.0, 1.0),
+                   'edges': np.zeros((50, 50), np.uint8), 'scale': 1 / 50})
+    notes = [hs.Note(0.5, (1.0, 0.2, 0.1), 64, 0.8)]                   # a note: a red comet through the shape
     for look in hs.LOOKS:
-        light, line = sc.splat(look, hs.shape(look, 'near'), 0.5, 0.3, 1.0, 5, 160, 90)
+        light, rgb = sc.frame(hs.shape(look, 'near'), 0.5, 0.3, 1.0, notes, 160, 90)
         assert light.shape == (90, 160) and light.sum() > 0
+        assert rgb[..., 0].sum() > rgb[..., 2].sum() > 0
+    for style in hs.EDGES:
+        assert sc.portrait(style, 160, 90).max() > 0

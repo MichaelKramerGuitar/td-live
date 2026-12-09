@@ -52,11 +52,16 @@ def contour_points(mask, n=900):
     return np.stack([np.interp(t, s, c[:, 0]), np.interp(t, s, c[:, 1])], 1)
 
 
-def feature_points(gray, mask, n=1600, lo=40, hi=110, inset=6, seed=1):
-    """Edges inside the figure (Canny on a lightly blurred image, away from the silhouette's rim), sampled."""
+def inner_edges(gray, mask, lo=40, hi=110, inset=6):
+    """Edges inside the figure (Canny on a lightly blurred image, away from the silhouette's rim): a 0/255 image."""
     e = cv2.Canny(cv2.GaussianBlur(gray, (0, 0), 1.6), lo, hi)
     inner = cv2.erode(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * inset + 1, 2 * inset + 1)))
-    ys, xs = np.nonzero((e > 0) & (inner > 0))
+    return np.where((e > 0) & (inner > 0), 255, 0).astype(np.uint8)
+
+
+def feature_points(gray, mask, n=1600, lo=40, hi=110, inset=6, seed=1):
+    """The inner edges, sampled."""
+    ys, xs = np.nonzero(inner_edges(gray, mask, lo, hi, inset))
     if len(xs) == 0:
         return np.zeros((0, 2))
     rng = np.random.default_rng(seed)
@@ -76,4 +81,4 @@ def outline(path, crop=None, n_contour=900, n_features=1600, height=900):
     w = np.concatenate([np.ones(len(c)), np.full(len(f), 0.55)])
     k = np.concatenate([np.zeros(len(c), int), np.ones(len(f), int)])
     return {'points': pts, 'weight': w, 'kind': k, 'size': (g.shape[1] * scale, g.shape[0] * scale), 'mask': m,
-            'gray': g}
+            'gray': g, 'edges': inner_edges(g, m), 'scale': scale}

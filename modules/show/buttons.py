@@ -116,9 +116,9 @@ def onOffToOn(panelValue):
         par = {'btn_rtext': R.par.Recitation, 'btn_rview': R.par.View, 'btn_rbirth': R.par.Births,
                'btn_rflow': R.par.Flow, 'btn_rrhythm': R.par.Rhythm}[name]
         par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
-    elif name in ('btn_hhero', 'btn_hlook'):                     # Heroes
+    elif name in ('btn_hhero', 'btn_hlook', 'btn_hedges'):       # Heroes
         HR = op.Visuals.op('heroes')
-        par = HR.par.Hero if name == 'btn_hhero' else HR.par.Look
+        par = {'btn_hhero': HR.par.Hero, 'btn_hlook': HR.par.Look, 'btn_hedges': HR.par.Edges}[name]
         par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
     elif name == 'btn_hmorph':
         HR = op.Visuals.op('heroes')
