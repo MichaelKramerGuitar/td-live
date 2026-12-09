@@ -31,6 +31,14 @@ def morph_label():
     return min(MORPH, key=lambda m: abs(m[0] - v))[1]
 
 
+SEEP = [(0.0, 'Off'), (0.35, 'Low'), (0.7, 'Normal'), (1.2, 'High'), (2.0, 'Max')]
+
+
+def seep_label():
+    v = op.Visuals.op('heroes').par.Seep.eval()
+    return min(SEEP, key=lambda m: abs(m[0] - v))[1]
+
+
 SENS = [(0.5, 'Low'), (1.0, 'Normal'), (1.6, 'High'), (2.5, 'Max')]
 
 
@@ -135,6 +143,10 @@ def onOffToOn(panelValue):
         HR = op.Visuals.op('heroes')
         k = [l for _, l in MORPH].index(morph_label())
         HR.par.Morph = MORPH[(k + 1) % len(MORPH)][0]
+    elif name == 'btn_hseep':
+        HR = op.Visuals.op('heroes')
+        k = [l for _, l in SEEP].index(seep_label())
+        HR.par.Seep = SEEP[(k + 1) % len(SEEP)][0]
     elif name == 'btn_hcredit':
         HR = op.Visuals.op('heroes')
         HR.par.Credit = not HR.par.Credit.eval()

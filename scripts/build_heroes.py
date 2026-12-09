@@ -34,6 +34,10 @@ if not has(HR, 'Edges'):
         HR.par[k] = v
         HR.par[k].default = v
     HR.par.Edges = 'lines'
+if not has(HR, 'Seep'):
+    page(HR, 'Heroes').appendFloat('Seep', label='Melody Into The Portrait (0 = none)')
+    HR.par.Seep = 0.7
+    HR.par.Seep.default = 0.7
 if has(HR, 'Linealpha'):
     HR.par.Linealpha.destroy()
 HR.par.Edges.menuNames, HR.par.Edges.menuLabels = ['lines', 'points'], ['Lines', 'Points']
@@ -60,8 +64,12 @@ dr.par.resolutionw.expr, dr.par.resolutionh.expr = W, H
 dr.par.format = 'rgba16float'
 dr.inputConnectors[0].connect(dt_)
 dr.inputConnectors[1].connect(nt_)
-dr.par.vec0name, dr.par.vec1name = 'uColour', 'uTone'
-for i, nm in ((0, 'colour'), (1, 'tone')):
+nb = ensure(HR, blurTOP, 'notes_near', 200, -250)              # how near a comet is (the portrait takes its colour)
+nb.inputConnectors[0].connect(nt_)
+nb.par.size.expr = 'max(2, 0.012 * op.Config.par.Height)'
+dr.inputConnectors[2].connect(nb)
+dr.par.vec0name, dr.par.vec1name, dr.par.vec2name = 'uColour', 'uTone', 'uSeep'
+for i, nm in ((0, 'colour'), (1, 'tone'), (2, 'seep')):
     for j, ch in enumerate('xyzw'):
         getattr(dr.par, 'vec%dvalue%s' % (i, ch)).expr = "op('engine').module.U(%r)[%d] if absTime.frame else 0" % (nm, j)
 bl = ensure(HR, blurTOP, 'glow_blur', 400, -120)

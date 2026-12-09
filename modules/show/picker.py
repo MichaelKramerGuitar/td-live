@@ -75,6 +75,10 @@ def source(bn):
         HR = V.op('heroes')
         return _levels(B.MORPH, min(B.MORPH, key=lambda m: abs(m[0] - HR.par.Morph.eval()))[0],
                        lambda v: setattr(HR.par, 'Morph', v))
+    if bn == 'btn_hseep':
+        HR = V.op('heroes')
+        return _levels(B.SEEP, min(B.SEEP, key=lambda m: abs(m[0] - HR.par.Seep.eval()))[0],
+                       lambda v: setattr(HR.par, 'Seep', v))
     if bn == 'btn_rsens':
         R = V.op('recitation')
         return _levels(B.SENS, min(B.SENS, key=lambda m: abs(m[0] - R.par.Sensitivity.eval()))[0],

@@ -192,7 +192,8 @@ def tick():
     m['col_shown'] = tuple(cf[i] * (1 - u) + col[i] * u for i in range(3))
     q = 0.5 if H.par.Quality == 'half' else 1.0
     W, Hh = int(op.Config.par.Width.eval() * q), int(op.Config.par.Height.eval() * q)
-    light, rgb = sc.frame(S, e, m['tension_s'], now, m['notes'], W, Hh, size=H.par.Shapesize.eval())
+    light, rgb = sc.frame(S, e, m['tension_s'], now, m['notes'], W, Hh, size=H.par.Shapesize.eval(),
+                          seep=H.par.Seep.eval())
     nz = light[light > 0]
     pk = float(np.percentile(nz[::5], 99.5)) if nz.size else 1.0
     m['peak'] = m.get('peak', pk) + (pk - m.get('peak', pk)) * min(1.0, dt * 3.0)
@@ -232,6 +233,8 @@ def U(name):
         c = m.get('col_shown') or (0.7, 0.7, 0.7)
         return (c[0], c[1], c[2], m.get('energy', 0.0))
     H = COMP()
+    if name == 'seep':
+        return (H.par.Seep.eval() * 3.0, 0.0, 0.0, 0.0)
     return (H.par.Brightness.eval(), 8.0, H.par.Portraitalpha.eval(), H.par.Shapealpha.eval())
 
 

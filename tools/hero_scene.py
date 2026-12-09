@@ -7,6 +7,8 @@
   melody    every note you play sends a comet of light through the shape, in the note's palette colour: where it
             starts follows the register (low notes low in the shape's path, high notes high), how bright and how
             long it lives follow how hard you played. So the shape is lit by your line, not just by loudness.
+            The same note also runs a comet around the portrait's silhouette (`seep`), and (in draw.frag) the
+            portrait's lines take on the colour of any comet passing near them: one melody through both layers.
 A key change MORPHS the shape: every shape is M points, so the old one blends into the new over `morph` seconds
 (0 = switch on the chord). A new look switches.
 """
@@ -98,6 +100,7 @@ class Scene:
         self.pts = np.asarray(outline['points'], np.float64)
         self.kind = np.asarray(outline['kind'])
         self.size = outline['size']
+        self.contour = self.pts[self.kind == 0]                        # the silhouette, in order
         self._portrait = {}
 
     def placement(self, W, H, fill=0.92):
@@ -134,7 +137,7 @@ class Scene:
             self._portrait[key] = np.clip(img, 0, 1)
         return self._portrait[key]
 
-    def frame(self, S, energy, tension, t, notes, W, H, size=0.8):
+    def frame(self, S, energy, tension, t, notes, W, H, size=0.8, seep=0.7):
         """-> (shape light (H, W), notes rgb (H, W, 3)), float32, row 0 at the TOP."""
         s, x0, y0 = self.placement(W, H)
         cx, cy_ = x0 + self.size[0] * s / 2.0, y0 + self.size[1] * s / 2.0
@@ -161,6 +164,21 @@ class Scene:
             X, Y, Wd = self._curve(px[idx], py[idx], fade * nt.level * tail * (0.5 + 0.5 * depth[idx]), 6, maxlen)
             xs.append(X); ys.append(Y); ws.append(Wd)
             cols.append(np.repeat([nt.rgb], len(X), 0))
+        if seep > 0 and len(self.contour):                             # ... and around the silhouette
+            cx_, cy2 = self.contour[:, 0] * s + x0, self.contour[:, 1] * s + y0
+            nc = len(self.contour)
+            for nt in notes:
+                age = t - nt.t0
+                if age < 0 or age > nt.life:
+                    continue
+                fade = (1.0 - age / nt.life) ** 1.6
+                L = int(nc * (0.04 + 0.08 * nt.level))
+                head = int(nt.start / M * nc) + int(age * nc * (0.18 + 0.3 * nt.level))
+                idx = (head - np.arange(L)) % nc
+                tail = np.linspace(1.0, 0.0, L) ** 1.3
+                X, Y, Wd = self._curve(cx_[idx], cy2[idx], fade * nt.level * tail * 1.4 * seep, 4, 0.1 * min(W, H))
+                xs.append(X); ys.append(Y); ws.append(Wd)
+                cols.append(np.repeat([nt.rgb], len(X), 0))
         rgb = np.zeros((H, W, 3), np.float32)
         if xs:
             X, Y, Wt, C = np.concatenate(xs), np.concatenate(ys), np.concatenate(ws), np.concatenate(cols)
