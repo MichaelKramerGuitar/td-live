@@ -316,3 +316,7 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - Fix: saving warned "Can't pickle <class 'harmony.Chord'>" for /project1/visuals/galaxy. The galaxy and recitation
   runtime caches were in COMP storage (pickled into the .toe); after a module reload the stored Chord objects belonged
   to the old class. They now live in an in-memory module (`tdlive_runtime`); build_live.py unstores the old keys.
+- tools/calabi_yau.py: look 2 offline. Hanson's z1^n + z2^n = 1 cross-sections; n by the key's role (same roles as
+  the galaxy's attractors): home 5, major-third cohort 3, minor-third cohort 4, near 2, far 6 (Voyage visits all
+  five: F, Db, D, Eb, E). A chain of surfaces ~0.035 apart along the silhouette, the inner features (ear, eye,
+  beard, lapel, hands) a fine line in the key's hue; tension turns the projection angle and tilts them.

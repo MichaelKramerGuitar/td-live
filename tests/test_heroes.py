@@ -48,3 +48,15 @@ def test_outline_traces_the_portrait():
     o = portrait.outline(path, crop=(0, 0, 0.66, 1))
     assert len(o['points']) > 1500 and (o['kind'] == 0).sum() == 900
     assert 0.2 < (o['mask'] > 0).mean() < 0.7          # the figure, not the whole frame or a speck
+
+
+def test_calabi_yau_mapping_and_surface():
+    import sys
+    sys.path.insert(0, os.path.join(heroes.ROOT, 'tools'))
+    import calabi_yau as cy
+    # Voyage visits every role: F home, Db major-third cohort, D minor-third cohort, Eb near, E far
+    assert [cy.n_for('F', k) for k in ('F', 'Db', 'D', 'Eb', 'E')] == [5, 3, 4, 2, 6]
+    P, pid = cy.surface(5, res=8)
+    assert P.shape == (25 * 64, 3) and pid.max() == 24
+    import numpy as np
+    assert np.isfinite(P).all() and abs(np.abs(P).max() - 1) < 1e-9
