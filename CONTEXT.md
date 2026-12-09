@@ -343,3 +343,6 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   every frame, glow blurs a quarter-size copy, one RGBA8 texture a frame instead of two float ones, portrait
   uploaded only on change. Not enough on its own. Proper fix: draw Heroes on the GPU (instanced points / lines via
   a Render TOP, no per-frame Script TOP image).
+- Michael: the crackle was only in Record + Heroes, and it cleaned up after the perf changes. Release requested:
+  docs/releases/live-09-heroes.md (suggested tag 09-heroes, like his 08-good-life). heroes merges into main
+  (fast-forward) after his saved .toe is committed.
