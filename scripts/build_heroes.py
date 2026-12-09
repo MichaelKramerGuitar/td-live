@@ -1,7 +1,7 @@
 # Build the "Heroes" mode (visuals/heroes): a hero's portrait outline, lit by a shape that follows the harmony.
 # Run by build_live.py (needs its helpers: ensure, synced, page, has).
 #   engine (modules/heroes/engine.py, tools/hero_scene.py): song place -> key role -> shape (morphing) -> light
-#   data (Script TOP: shape light + portrait edges) + notes (Script TOP: the melody's comets)
+#   data (Script TOP, RGBA8 a frame: the shape + the melody's comets) + portrait (Script TOP: the edges, only on change)
 #     -> draw (GLSL: modules/heroes/draw.frag) -> glow -> + credit -> out1
 V = op('/project1/visuals')
 HR = ensure(V, baseCOMP, 'heroes', 0, -1000)
@@ -50,11 +50,14 @@ eng = synced(HR, textDAT, 'engine', 'modules/heroes/engine.py', -400, 0)
 synced(HR, textDAT, 'data_callbacks', 'modules/heroes/data.py', -400, -150)
 dt_ = ensure(HR, scriptTOP, 'data', 0, 0)
 dt_.par.callbacks = HR.op('data_callbacks').path
-dt_.par.format = 'rgba32float'
-synced(HR, textDAT, 'notes_callbacks', 'modules/heroes/notes.py', -400, -450)
-nt_ = ensure(HR, scriptTOP, 'notes', 0, -150)
-nt_.par.callbacks = HR.op('notes_callbacks').path
-nt_.par.format = 'rgba32float'
+dt_.par.format = 'rgba8fixed'
+for old in ('notes', 'notes_callbacks'):                  # (before: a float texture of the comets every frame)
+    if HR.op(old) is not None:
+        HR.op(old).destroy()
+synced(HR, textDAT, 'portrait_callbacks', 'modules/heroes/portrait.py', -400, -450)
+nt_ = ensure(HR, scriptTOP, 'portrait', 0, -150)
+nt_.par.callbacks = HR.op('portrait_callbacks').path
+nt_.par.format = 'rgba8fixed'
 fr = synced(HR, textDAT, 'draw_frag', 'modules/heroes/draw.frag', 150, 250)
 dr = HR.op('draw')
 if dr is None:
@@ -67,7 +70,7 @@ dr.par.format = 'rgba16float'
 dr.inputConnectors[0].connect(dt_)
 dr.inputConnectors[1].connect(nt_)
 nb = ensure(HR, blurTOP, 'notes_near', 200, -250)              # how near a comet is (the portrait takes its colour)
-nb.inputConnectors[0].connect(nt_)
+nb.inputConnectors[0].connect(dt_)
 nb.par.size.expr = 'max(2, 0.012 * op.Config.par.Height)'
 dr.inputConnectors[2].connect(nb)
 dr.par.vec0name, dr.par.vec1name, dr.par.vec2name = 'uColour', 'uTone', 'uSeep'
@@ -111,7 +114,9 @@ tk.text = ("# Heroes mode, each frame: the light (only while the mode is showing
            "    if op.Show.par.Mode == 'heroes':\n"
            "        op('engine').module.tick()\n"
            "        op('data').cook(force=True)\n"
-           "        op('notes').cook(force=True)\n"
+           "        m = op('engine').module.M()\n"
+           "        if m.pop('portrait_dirty', False):\n"
+           "            op('portrait').cook(force=True)\n"
            "    return\n")
 tk.par.framestart = True
 tk.par.active = True

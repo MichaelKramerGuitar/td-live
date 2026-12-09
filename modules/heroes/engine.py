@@ -200,31 +200,41 @@ def tick():
     pk = float(np.percentile(nz[::5], 99.5)) if nz.size else 1.0
     m['peak'] = m.get('peak', pk) + (pk - m.get('peak', pk)) * min(1.0, dt * 3.0)
     m['light'], m['rgb'] = light, rgb
-    m['portrait'] = sc.portrait(H.par.Edges.eval(), W, Hh)
+    por = sc.portrait(H.par.Edges.eval(), W, Hh)
+    if por is not m.get('portrait'):                        # a new hero / size / EDGES: upload it once
+        m['portrait'] = por
+        m['portrait_dirty'] = True
     m['info'] = (local, role, look)
 
 
 def data():
-    """RGBA float texture: r the shape's light (/ peak), g the portrait's edges; row 0 at the bottom."""
+    """One small RGBA8 texture a frame (uploading float textures every frame cost more than drawing them):
+    r = sqrt(the shape's light / peak / 2) (draw.frag squares it back: detail where it's dim), gba = the melody's
+    comets in their colours, already tone-mapped. Row 0 at the bottom."""
     m = M()
     light = m.get('light')
     if light is None:
-        return np.zeros((2, 2, 4), np.float32)
-    out = np.zeros(light.shape + (4,), np.float32)
-    out[..., 0] = np.flipud(light) / max(1e-6, m.get('peak', 1.0))
-    out[..., 1] = np.flipud(m['portrait'])
-    out[..., 3] = 1.0
-    return out
+        return np.zeros((2, 2, 4), np.uint8)
+    H, W = light.shape
+    buf = m.get('buf')
+    if buf is None or buf.shape[:2] != (H, W):
+        buf = m['buf'] = np.zeros((H, W, 4), np.uint8)
+    pk = max(1e-6, m.get('peak', 1.0))
+    buf[::-1, :, 0] = (np.sqrt(np.clip(light * (0.5 / pk), 0.0, 1.0)) * 255.0).astype(np.uint8)
+    rgb = m['rgb']
+    buf[::-1, :, 1:] = ((1.0 - np.exp(-1.3 * rgb)) * 255.0).astype(np.uint8)
+    return buf
 
 
-def notes_data():
-    """RGBA float texture: the melody's comets, already in their colours."""
+def portrait_data():
+    """The portrait's edges (changes only with the hero, the size or EDGES): r. Cooked only when it changes."""
     m = M()
-    rgb = m.get('rgb')
-    if rgb is None:
-        return np.zeros((2, 2, 4), np.float32)
-    out = np.ones(rgb.shape[:2] + (4,), np.float32)
-    out[..., :3] = np.flipud(rgb)
+    p = m.get('portrait')
+    if p is None:
+        return np.zeros((2, 2, 4), np.uint8)
+    out = np.zeros(p.shape + (4,), np.uint8)
+    out[::-1, :, 0] = (p * 255.0).astype(np.uint8)
+    out[..., 3] = 255
     return out
 
 
