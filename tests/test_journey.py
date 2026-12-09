@@ -137,8 +137,9 @@ def test_voyage_spells_and_climbs():
     assert cl.check_chart(c) == []
     s = fc.Song(c, key='F')
     syms = [e[2].symbol for e in s.events]
-    assert syms[:5] == ['F-maj7', 'F-maj7', 'F#-maj7', 'F#-maj7', 'Bb-7']
-    assert syms[19:30] == ['Ab7', 'Dbmaj7', 'E-7', 'A7', 'Dmaj7', 'F-7', 'Bb7', 'Ebmaj7', 'F#-7', 'B7', 'Emaj7']
+    assert syms[:5] == ['F-maj7', 'F-maj7', 'F#-maj7', 'F7alt', 'Bb-7']
+    assert syms[16:19] == ['F-maj7', 'F-maj7', 'Dbmaj7']                   # A2 ends on F-maj7 twice, into the bridge
+    assert syms[19:28] == ['E-7', 'A7', 'Dmaj7', 'F-7', 'Bb7', 'Ebmaj7', 'F#-7', 'B7', 'Emaj7']
     mp = cl.melody_plan(c, 'F', cl.form_plan(c))
     assert [mp[b] for b in (17, 18, 20, 22)] == [['Ab'], ['A'], ['Bb'], ['B']]       # the bridge's climbing node
     assert mp[3] == ['C#', 'G#'] and mp[5] == ['Eb'] and mp[6] == ['Db']

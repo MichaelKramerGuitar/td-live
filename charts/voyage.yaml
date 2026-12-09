@@ -9,9 +9,9 @@ changes_notation: roman
 default_key: F
 tempo: { bpm: 250 }
 notes: >-
-  Bars 3-4 of each A: F#-maj7, or F7alt (Michael plays either; the chart holds F#-maj7).
+  Each A: bar 3 F#-maj7, bar 4 F7alt (the V of iv). A2 ends on F-maj7 for two bars, straight into the bridge.
   A3 bar 8: G-7b5 C7alt only when going back to the top; the last chorus ends on F-maj7 (End key / pedal).
-  A2 bar 8 (Eb-7 Ab7): no melodic node given; the previous one carries.
+  Bar 4's node carries over from bar 3: C# and G# are the #5 and #9 of F7alt.
 
 rhythm:
   meter: { beats: 4, unit: 4 }
@@ -34,8 +34,8 @@ changes:
   A1: &A
     - [[i-maj7, 4]]                    # F-maj7
     - [[i-maj7, 4]]
-    - [['#i-maj7', 4]]                   # F#-maj7 (or F7alt)
-    - [['#i-maj7', 4]]
+    - [['#i-maj7', 4]]                 # F#-maj7
+    - [[I7alt, 4]]                     # F7alt (V of iv)
     - [[iv-7, 4]]                      # Bb-7
     - [[iiø7, 2], [V7alt, 2]]          # G-7b5 C7alt
     - [[i-maj7, 4]]                    # F-maj7
@@ -44,11 +44,11 @@ changes:
     - [[i-maj7, 4]]
     - [[i-maj7, 4]]
     - [['#i-maj7', 4]]
-    - [['#i-maj7', 4]]
+    - [[I7alt, 4]]
     - [[iv-7, 4]]
     - [[iiø7, 2], [V7alt, 2]]
     - [[i-maj7, 4]]
-    - [[bvii-7, 2], [bIII7, 2]]        # Eb-7 Ab7 -> the bridge
+    - [[i-maj7, 4]]                    # F-maj7 again -> the bridge
   B:
     - [[bVImaj7, 4]]                   # Dbmaj7
     - [[vii-7, 2], [III7, 2]]          # E-7 A7
@@ -105,7 +105,7 @@ analysis:
     - [i]
     - [i]
     - ["#i (sidestep up a half step)"]
-    - ["#i"]
+    - [V/iv]
     - [iv]
     - [ii, V]
     - [i]
@@ -114,11 +114,11 @@ analysis:
     - [i]
     - [i]
     - ["#i (sidestep up a half step)"]
-    - ["#i"]
+    - [V/iv]
     - [iv]
     - [ii, V]
     - [i]
-    - [ii/bVI, V/bVI]
+    - [i]
   B:
     - [I/bVI]
     - [ii/VI, V/VI]
