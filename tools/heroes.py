@@ -1,8 +1,9 @@
 """Heroes (Heroes mode): whose portrait a tune's outline belongs to.
 
-heroes/<id>.yaml holds the hero's name, aliases (matched against a chart's composer), the portrait's LOCAL path
-(heroes/images/ is git-ignored: photos never go in the public repo), where the photo came from, its licence and
-the credit line to put with anything made from it. A chart can name its `hero:`; otherwise its composer picks one.
+heroes/<id>.yaml holds the hero's name, aliases (matched against a chart's composer), the portrait's path in
+heroes/images/, where the photo came from, its licence and the credit line to put with anything made from it. A
+chart can name its `hero:`; otherwise its composer picks one. Photos are kept out of git by default; one is
+committed only when its licence allows sharing it (SHAREABLE) and it is listed in .gitignore's exceptions.
 """
 import os
 
@@ -11,6 +12,7 @@ import yaml
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 FOLDER = os.path.join(ROOT, 'heroes')
 REQUIRED = ('id', 'name', 'portrait', 'source', 'credit')
+SHAREABLE = ('public domain', 'cc0', 'cc by', 'cc by-sa')       # licences that allow committing the photo
 
 
 def ids():
@@ -51,3 +53,8 @@ def for_chart(chart):
 def portrait_path(h):
     p = os.path.join(ROOT, h['portrait'])
     return p if os.path.exists(p) else None
+
+
+def shareable(h):
+    lic = str((h.get('source') or {}).get('licence', '')).lower()
+    return any(lic == s or lic.startswith(s + ' ') for s in SHAREABLE) or bool((h.get('source') or {}).get('permission'))

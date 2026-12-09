@@ -19,6 +19,19 @@ def test_voyage_finds_its_hero():
     assert heroes.for_chart({'composer': 'Sam Rivers'}) is None
 
 
-def test_portraits_never_in_git():
+def test_only_shareable_portraits_are_committed():
+    """Photos stay out of git unless their licence allows sharing them and a hero file credits them."""
+    import subprocess
     ignore = open(os.path.join(heroes.ROOT, '.gitignore'), encoding='utf-8').read()
-    assert 'heroes/images/' in ignore
+    assert 'heroes/images/*' in ignore
+    allowed = [l[1:].strip() for l in ignore.splitlines() if l.startswith('!heroes/images/')]
+    credited = {heroes.load(h)['portrait']: heroes.load(h) for h in heroes.ids()}
+    for path in allowed:
+        assert path in credited, path + ' is committed but no hero file credits it'
+        assert heroes.shareable(credited[path]), path + ' is committed but its licence does not allow sharing'
+    try:
+        tracked = subprocess.run(['git', 'ls-files', 'heroes/images'], cwd=heroes.ROOT, capture_output=True,
+                                 text=True).stdout.split()
+    except OSError:
+        return
+    assert set(tracked) <= set(allowed)

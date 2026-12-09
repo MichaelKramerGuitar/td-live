@@ -22,5 +22,7 @@ __pycache__/
 # Prototype renders (scripts/proto_*.py)
 out/
 
-# Hero portraits: never in the public repo (only heroes/*.yaml, with the credit and licence)
-heroes/images/
+# Hero portraits: kept out by default. A photo is committed only when its licence allows sharing it (public
+# domain, CC0, CC BY, CC BY-SA) and its heroes/<id>.yaml credits it: list it below (tests/test_heroes.py checks).
+heroes/images/*
+!heroes/images/kenny_barron.jpg
