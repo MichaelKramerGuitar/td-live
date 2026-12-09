@@ -324,3 +324,12 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   LOOK (Attractors / Calabi-Yau), MORPH (on the chord .. 4 bars; Michael wanted both), PHOTO CREDIT. Energy from the
   Analysis level (fast up, slow down), tension smoothed, colour = the local key's palette colour, blending with the
   morph. Fits 16:9 and 9:16. Runs at half resolution by default (~10 ms a frame in numpy).
+- Michael's redirect: the shape now floats OVER the portrait instead of being glued to the outline. Portrait layer =
+  his edges, simple, Lines (silhouette + inner edges) or Points (EDGES button). Shape layer = one large attractor or
+  Calabi-Yau (key role, morphing), drawn as continuous curves. Melody: every note (pitch follower, spelled like
+  the galaxy's whisp) sends a comet through the shape in its palette colour; register picks where it starts,
+  loudness how bright and how long. Pars: Shapesize, Shapealpha, Portraitalpha, Clarity.
+- TDlive window: searchable dropdowns (modules/show/picker.py). Every button with 3+ options opens a list above
+  it: type to filter (substring), Up/Down + Enter or click, Esc / click elsewhere closes. Two-option buttons still
+  flip. Show keys (Space, R, H, pedal) are ignored while a list is open. Keys via show/picker_keys (Keyboard In
+  DAT) + picker_keyexec. Tested from a script (10 charts -> "vo" -> Voyage); not yet seen on screen.
