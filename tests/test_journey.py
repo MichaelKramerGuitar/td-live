@@ -128,3 +128,17 @@ def test_solar_spells_in_c_minor():
                     'Dbmaj7', 'Dø7', 'G7']
     plan = j.journey_plan(s)
     assert [p['local'] for p in plan[4:6]] == ['F', 'F'] and plan[8]['local'] == 'Eb' and plan[11]['local'] == 'Db'
+
+
+def test_voyage_spells_and_climbs():
+    import chartlib as cl
+    import formclock as fc
+    c = cl.load_chart(os.path.join(cl.ROOT, 'charts', 'voyage.yaml'))
+    assert cl.check_chart(c) == []
+    s = fc.Song(c, key='F')
+    syms = [e[2].symbol for e in s.events]
+    assert syms[:5] == ['F-maj7', 'F-maj7', 'F#-maj7', 'F#-maj7', 'Bb-7']
+    assert syms[19:30] == ['Ab7', 'Dbmaj7', 'E-7', 'A7', 'Dmaj7', 'F-7', 'Bb7', 'Ebmaj7', 'F#-7', 'B7', 'Emaj7']
+    mp = cl.melody_plan(c, 'F', cl.form_plan(c))
+    assert [mp[b] for b in (17, 18, 20, 22)] == [['Ab'], ['A'], ['Bb'], ['B']]       # the bridge's climbing node
+    assert mp[3] == ['C#', 'G#'] and mp[5] == ['Eb'] and mp[6] == ['Db']

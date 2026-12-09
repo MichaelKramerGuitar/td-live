@@ -383,6 +383,10 @@
           "$ref": "#/$defs/bar"
         }
       }
+    },
+    "hero": {
+      "type": "string",
+      "description": "The tune's hero for Heroes mode (an id in heroes/); default: matched from the composer."
     }
   }
 }

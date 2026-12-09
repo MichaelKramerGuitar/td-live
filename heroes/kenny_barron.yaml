@@ -1,0 +1,24 @@
+# A hero (Heroes mode): whose portrait a tune's outline belongs to. The photo itself stays on Michael's computer
+# (heroes/images/ is git-ignored); this file records where it came from and how to credit it.
+schema: tdlive-hero/0.1
+id: kenny_barron
+name: Kenny Barron
+aliases: [Kenny Barron, Kenneth Barron]        # matched against a chart's composer
+portrait: heroes/images/kenny_barron.jpg       # local only
+source:
+  title: Kenny Barron Oslo Jazzfestival 2018 (233151).jpg
+  page: https://commons.wikimedia.org/wiki/File:Kenny_Barron_Oslo_Jazzfestival_2018_(233151).jpg
+  author: Tore Sætre
+  date: 2018-08-13
+  description: Kenny Barron at Victoria Teater, Oslo Jazzfestival, 13 August 2018.
+  size: 900 x 600, 209 KB
+  licence: CC BY-SA 4.0
+  licence_url: https://creativecommons.org/licenses/by-sa/4.0/
+  requests: The author asks reusers to email him (address on the Commons page) to say which photo they use and how.
+credit: >-
+  Portrait after a photo by Tore Sætre (Wikimedia Commons), CC BY-SA 4.0. This visual: CC BY-SA 4.0.
+outline: edges          # edges (detected in the photo) or alpha (a cut-out PNG)
+crop: null              # [x0, y0, x1, y1] as fractions of the photo, to frame the face; null = whole photo
+alternatives:
+  - page: Wikimedia Commons, the Kenny Barron photo by Brianmcmillen used on his Wikipedia article
+    licence: CC BY-SA 3.0

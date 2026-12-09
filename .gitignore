@@ -21,3 +21,6 @@ __pycache__/
 
 # Prototype renders (scripts/proto_*.py)
 out/
+
+# Hero portraits: never in the public repo (only heroes/*.yaml, with the credit and licence)
+heroes/images/

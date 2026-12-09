@@ -1,0 +1,131 @@
+# Voyage - Kenny Barron (1986). Michael's changes and melodic nodes; key-free, home F minor.
+schema: tdlive-chart/0.2
+id: voyage
+title: Voyage
+composer: Kenny Barron
+hero: kenny_barron
+status: playable
+changes_notation: roman
+default_key: F
+tempo: { bpm: 250 }
+notes: >-
+  Bars 3-4 of each A: F#-maj7, or F7alt (Michael plays either; the chart holds F#-maj7).
+  A3 bar 8: G-7b5 C7alt only when going back to the top; the last chorus ends on F-maj7 (End key / pedal).
+  A2 bar 8 (Eb-7 Ab7): no melodic node given; the previous one carries.
+
+rhythm:
+  meter: { beats: 4, unit: 4 }
+  accents: [2, 4]
+  feel: swing
+
+pitch:
+  melodic_nodes: []
+  harmonies: []
+
+form:
+  sections:
+    - { name: A1, shape: 8 }
+    - { name: A2, shape: 8 }
+    - { name: B, shape: 8 }
+    - { name: A3, shape: 8 }
+  order: [A1, A2, B, A3]
+
+changes:
+  A1: &A
+    - [[i-maj7, 4]]                    # F-maj7
+    - [[i-maj7, 4]]
+    - [['#i-maj7', 4]]                   # F#-maj7 (or F7alt)
+    - [['#i-maj7', 4]]
+    - [[iv-7, 4]]                      # Bb-7
+    - [[iiø7, 2], [V7alt, 2]]          # G-7b5 C7alt
+    - [[i-maj7, 4]]                    # F-maj7
+    - [[iiø7, 2], [V7alt, 2]]          # G-7b5 C7alt
+  A2:
+    - [[i-maj7, 4]]
+    - [[i-maj7, 4]]
+    - [['#i-maj7', 4]]
+    - [['#i-maj7', 4]]
+    - [[iv-7, 4]]
+    - [[iiø7, 2], [V7alt, 2]]
+    - [[i-maj7, 4]]
+    - [[bvii-7, 2], [bIII7, 2]]        # Eb-7 Ab7 -> the bridge
+  B:
+    - [[bVImaj7, 4]]                   # Dbmaj7
+    - [[vii-7, 2], [III7, 2]]          # E-7 A7
+    - [[VImaj7, 4]]                    # Dmaj7
+    - [[i-7, 2], [IV7, 2]]             # F-7 Bb7
+    - [[bVIImaj7, 4]]                  # Ebmaj7
+    - [['#i-7', 2], ['#IV7', 2]]           # F#-7 B7
+    - [[VIImaj7, 4]]                   # Emaj7
+    - [[iiø7, 2], [V7alt, 2]]          # G-7b5 C7alt
+  A3: *A
+
+endings:                               # last chorus (End key / pedal)
+  A3:
+    8: [[i-maj7, 4]]                   # F-maj7
+
+melody:                                # degrees of F; null = carry on
+  A1: &MA
+    - ["5", "2"]                       # C and G: the 5th and 9th of F-maj7
+    - null
+    - ["#5", "#2"]                     # C# and G#: the 5th and 9th of F#-maj7
+    - null
+    - "b7"                             # Eb: the 11th of Bb-7
+    - "b6"                             # Db: the b9 of C7alt
+    - ["5", "2"]
+    - "b6"
+  A2:
+    - ["5", "2"]
+    - null
+    - ["#5", "#2"]
+    - null
+    - "b7"
+    - "b6"
+    - ["5", "2"]
+    - null
+  B:                                   # the node climbs every two bars: Ab, A, Bb, B
+    - "b3"                             # Ab over Dbmaj7
+    - "3"                              # A over E-7 A7 ...
+    - "3"                              # ... and Dmaj7
+    - "4"                              # Bb over F-7 Bb7 ...
+    - "4"                              # ... and Ebmaj7
+    - "#4"                             # B over F#-7 B7 ...
+    - "#4"                             # ... and Emaj7
+    - "b6"                             # Db: the b9 of C7alt
+  A3: *MA
+
+analysis:
+  home: i
+  notes:
+    - "Home is F minor (F-maj7). The A section sidesteps a half step up to F#-maj7 (or F7alt, the V of iv) and back
+      through iv (Bb-7) and a minor ii-V."
+    - "The bridge is three ii-V-Is a half step apart, D, Eb, E, after Dbmaj7, while the melody's node climbs a half
+      step every two bars (Ab, A, Bb, B); then the minor ii-V home."
+  A1: &AA
+    - [i]
+    - [i]
+    - ["#i (sidestep up a half step)"]
+    - ["#i"]
+    - [iv]
+    - [ii, V]
+    - [i]
+    - [ii, V]
+  A2:
+    - [i]
+    - [i]
+    - ["#i (sidestep up a half step)"]
+    - ["#i"]
+    - [iv]
+    - [ii, V]
+    - [i]
+    - [ii/bVI, V/bVI]
+  B:
+    - [I/bVI]
+    - [ii/VI, V/VI]
+    - [I/VI]
+    - [ii/bVII, V/bVII]
+    - [I/bVII]
+    - [ii/VII, V/VII]
+    - [I/VII]
+    - [ii, V]
+  A3: *AA

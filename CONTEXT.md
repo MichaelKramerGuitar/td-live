@@ -295,3 +295,10 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   when it's chosen; TEMPO changes while playing re-anchor without a restart. Doubles on the very first notes (before
   any tempo was learned) now caught; a 2.5 s unnotated hold no longer derails the beat. TD run: 37 attacks incl.
   early doubles, drifting tempo -> exactly 27 syllables. 65 tests.
+- **2026-12-09 — session 10 (branch `heroes`, from main 101c503 = release 08-good-life).** Heroes mode planned
+  (project doc heroes/HEROES.md): a hero's portrait outline lit by attractors or Calabi-Yau surfaces (Hanson's
+  z1^n + z2^n = 1, n mapped to key roles, tension turns the projection). Added: charts/voyage.yaml (Kenny Barron,
+  Michael's changes and nodes, home F minor, 250 bpm, `hero: kenny_barron`; schema gains `hero`), heroes/
+  (kenny_barron.yaml: Tore Sætre's Oslo 2018 photo, CC BY-SA 4.0), tools/heroes.py (check, match by composer),
+  docs/HEROES.md (sourcing rules: photos only in git-ignored heroes/images/; permission > public domain (Gottlieb,
+  LoC) > CC BY / BY-SA; credit every post; share-alike carries over). Michael downloads the photo himself. 69 tests.
