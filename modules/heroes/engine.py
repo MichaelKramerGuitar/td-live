@@ -83,6 +83,8 @@ def scene():
                 m['credit'] = 'No photo for %s: put it at %s' % (m['name'], h.get('portrait'))
         m['morph'] = hs.Morph()
         m['col_from'] = m['col_to'] = None
+        if COMP().par.Creditline.eval() != m['credit']:         # a parameter, so the Text TOP only redraws on change
+            COMP().par.Creditline = m['credit']
         m['notes'] = []
     return m['scene']
 
