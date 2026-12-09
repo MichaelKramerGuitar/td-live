@@ -35,3 +35,16 @@ def test_only_shareable_portraits_are_committed():
     except OSError:
         return
     assert set(tracked) <= set(allowed)
+
+
+def test_outline_traces_the_portrait():
+    import sys
+    sys.path.insert(0, os.path.join(heroes.ROOT, 'tools'))
+    import portrait
+    h = heroes.load('kenny_barron')
+    path = os.path.join(heroes.ROOT, h['portrait'])
+    if not os.path.exists(path):
+        return
+    o = portrait.outline(path, crop=(0, 0, 0.66, 1))
+    assert len(o['points']) > 1500 and (o['kind'] == 0).sum() == 900
+    assert 0.2 < (o['mask'] > 0).mean() < 0.7          # the figure, not the whole frame or a speck

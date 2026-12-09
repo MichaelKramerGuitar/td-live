@@ -302,3 +302,14 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   (kenny_barron.yaml: Tore Sætre's Oslo 2018 photo, CC BY-SA 4.0), tools/heroes.py (check, match by composer),
   docs/HEROES.md (sourcing rules: photos only in git-ignored heroes/images/; permission > public domain (Gottlieb,
   LoC) > CC BY / BY-SA; credit every post; share-alike carries over). Michael downloads the photo himself. 69 tests.
+
+### 2026-12-09 (session 10, cont.) Heroes: portrait committed, outline + attractor light prototype
+- Michael's pick: Tore Sætre's "Kenny Barron Oslo Jazzfestival 2018 (221007)" (CC BY-SA 4.0), moved to
+  heroes/images/kenny_barron.jpg and **committed**: photos are part of the code base when their licence allows sharing
+  (PD / CC0 / CC BY / CC BY-SA); .gitignore keeps heroes/images/* out by default with per-file exceptions, and
+  tests/test_heroes.py refuses a committed photo without a credited, shareable licence.
+- tools/portrait.py: silhouette (threshold just above the stage-black background, so the dark suit counts), 900
+  ordered contour points + 1600 inner-edge points (ear, eye, beard, lapel, hands), crop (0,0,0.66,1) drops the piano.
+- tools/hero_light.py: look 1 offline. A de Jong orbit around every outline point; energy widens the orbits (crisp
+  line when quiet, filaments when loud); tinted with the key colour (F = beet). Renders go to out/ (ignored).
+- Next: Calabi-Yau look (Hanson n by key relationship), then the TD mode (HERO / LOOK buttons, energy from audio).
