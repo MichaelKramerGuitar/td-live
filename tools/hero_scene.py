@@ -100,8 +100,8 @@ class Scene:
         self.cj = 0.8 + 0.4 * rng.random(len(chain))
 
     def placement(self, W, H, fill=0.92):
-        """Outline units -> pixels: fit the height, centred."""
-        s = fill * H / self.size[1]
+        """Outline units -> pixels: fit inside the frame (16:9 or 9:16), centred."""
+        s = fill * min(H / self.size[1], W / self.size[0])
         return s, (W - self.size[0] * s) / 2.0, (H - self.size[1] * s) / 2.0
 
     def splat(self, look, S, energy, tension, t, phase, W, H):
