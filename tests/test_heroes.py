@@ -60,3 +60,28 @@ def test_calabi_yau_mapping_and_surface():
     assert P.shape == (25 * 64, 3) and pid.max() == 24
     import numpy as np
     assert np.isfinite(P).all() and abs(np.abs(P).max() - 1) < 1e-9
+
+
+def test_scene_morphs_and_splats():
+    import sys
+    sys.path.insert(0, os.path.join(heroes.ROOT, 'tools'))
+    import numpy as np
+    import hero_scene as hs
+    m = hs.Morph()
+    a, u = m('calabiyau', 'home', 0.0, 0.0, 2.0)
+    assert u == 1.0 and a.shape == (hs.M, 3)
+    _, u = m('calabiyau', 'far', 0.0, 10.0, 2.0)          # key change: starts blending
+    assert u == 0.0
+    mid, u = m('calabiyau', 'far', 0.0, 11.0, 2.0)
+    assert 0.3 < u < 0.7
+    _, u = m('calabiyau', 'far', 0.0, 12.5, 2.0)
+    assert u == 1.0
+    _, u = m('calabiyau', 'home', 0.0, 13.0, 0.0)         # morph 0: on the chord
+    assert u == 1.0
+    _, u = m('attractor', 'home', 0.0, 14.0, 2.0)         # a new look switches
+    assert u == 1.0
+    ring = np.stack([np.cos(np.linspace(0, 6.28, 400)) * 0.3 + 0.5, np.sin(np.linspace(0, 6.28, 400)) * 0.3 + 0.5], 1)
+    sc = hs.Scene({'points': ring, 'weight': np.ones(400), 'kind': np.zeros(400, int), 'size': (1.0, 1.0)})
+    for look in hs.LOOKS:
+        light, line = sc.splat(look, hs.shape(look, 'near'), 0.5, 0.3, 1.0, 5, 160, 90)
+        assert light.shape == (90, 160) and light.sum() > 0

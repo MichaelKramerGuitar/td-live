@@ -23,6 +23,14 @@ def medium_label(name):
     return MEDIUM_LEVELS[name][1][_level(name)][1]
 
 
+MORPH = [(0.0, 'On the chord'), (0.5, '\u00bd bar'), (1.0, '1 bar'), (2.0, '2 bars'), (4.0, '4 bars')]
+
+
+def morph_label():
+    v = op.Visuals.op('heroes').par.Morph.eval()
+    return min(MORPH, key=lambda m: abs(m[0] - v))[1]
+
+
 SENS = [(0.5, 'Low'), (1.0, 'Normal'), (1.6, 'High'), (2.5, 'Max')]
 
 
@@ -108,6 +116,17 @@ def onOffToOn(panelValue):
         par = {'btn_rtext': R.par.Recitation, 'btn_rview': R.par.View, 'btn_rbirth': R.par.Births,
                'btn_rflow': R.par.Flow, 'btn_rrhythm': R.par.Rhythm}[name]
         par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
+    elif name in ('btn_hhero', 'btn_hlook'):                     # Heroes
+        HR = op.Visuals.op('heroes')
+        par = HR.par.Hero if name == 'btn_hhero' else HR.par.Look
+        par.menuIndex = (par.menuIndex + 1) % len(par.menuNames)
+    elif name == 'btn_hmorph':
+        HR = op.Visuals.op('heroes')
+        k = [l for _, l in MORPH].index(morph_label())
+        HR.par.Morph = MORPH[(k + 1) % len(MORPH)][0]
+    elif name == 'btn_hcredit':
+        HR = op.Visuals.op('heroes')
+        HR.par.Credit = not HR.par.Credit.eval()
     elif name == 'btn_rsens':
         R = op.Visuals.op('recitation')
         k = [l for _, l in SENS].index(sens_label())

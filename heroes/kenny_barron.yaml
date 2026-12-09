@@ -20,7 +20,7 @@ source:
 credit: >-
   Portrait after a photo by Tore Sætre (Wikimedia Commons), CC BY-SA 4.0. This visual: CC BY-SA 4.0.
 outline: edges          # edges (detected in the photo) or alpha (a cut-out PNG)
-crop: null              # [x0, y0, x1, y1] as fractions of the photo, to frame the face; null = whole photo
+crop: [0, 0, 0.66, 1]                 # left, top, right, bottom (fractions): leaves the piano out
 alternatives:
   - page: https://commons.wikimedia.org/wiki/File:Kenny_Barron_Oslo_Jazzfestival_2018_(233151).jpg
     note: same concert, same photographer and licence
