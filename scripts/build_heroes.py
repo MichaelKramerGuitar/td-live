@@ -61,7 +61,7 @@ cr.par.font = 'Segoe UI'
 cr.par.fontsizexunit = 'pixels'
 cr.par.fontsizex.expr = 'max(11, 0.018 * op.Config.par.Height)'
 cr.par.alignx, cr.par.aligny = 'right', 'bottom'
-cr.par.positionxunit = cr.par.positionyunit = 'pixels'
+cr.par.positionunit = 'pixels'
 cr.par.positionx.expr = '-0.02 * op.Config.par.Height'
 cr.par.positiony.expr = '0.02 * op.Config.par.Height'
 cr.par.fontcolorr = cr.par.fontcolorg = cr.par.fontcolorb = 0.55
