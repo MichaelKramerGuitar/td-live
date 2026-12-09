@@ -43,7 +43,7 @@ dr.inputConnectors[0].connect(dt_)
 dr.par.vec0name, dr.par.vec1name = 'uColour', 'uTone'
 for i, nm in ((0, 'colour'), (1, 'tone')):
     for j, ch in enumerate('xyzw'):
-        getattr(dr.par, 'vec%dvalue%s' % (i, ch)).expr = "op('engine').module.U(%r)[%d]" % (nm, j)
+        getattr(dr.par, 'vec%dvalue%s' % (i, ch)).expr = "op('engine').module.U(%r)[%d] if absTime.frame else 0" % (nm, j)
 bl = ensure(HR, blurTOP, 'glow_blur', 400, -120)
 bl.inputConnectors[0].connect(dr)
 bl.par.size.expr = "max(1, 0.02 * op.Config.par.Height * parent().par.Glow)"
@@ -59,14 +59,14 @@ cr.par.outputresolution = 'custom'
 cr.par.resolutionw.expr, cr.par.resolutionh.expr = W, H
 cr.par.font = 'Segoe UI'
 cr.par.fontsizexunit = 'pixels'
-cr.par.fontsizex.expr = 'max(11, 0.018 * op.Config.par.Height)'
+cr.par.fontsizex.expr = 'max(11, 0.016 * min(op.Config.par.Width, op.Config.par.Height))'
 cr.par.alignx, cr.par.aligny = 'right', 'bottom'
 cr.par.positionunit = 'pixels'
-cr.par.positionx.expr = '-0.02 * op.Config.par.Height'
-cr.par.positiony.expr = '0.02 * op.Config.par.Height'
+cr.par.positionx.expr = '-0.025 * min(op.Config.par.Width, op.Config.par.Height)'
+cr.par.positiony.expr = '0.025 * min(op.Config.par.Width, op.Config.par.Height)'
 cr.par.fontcolorr = cr.par.fontcolorg = cr.par.fontcolorb = 0.55
 cr.par.bgalpha = 0
-cr.par.text.expr = "op('engine').module.credit()"
+cr.par.text.expr = "op('engine').module.credit() if absTime.frame else ''"
 ov = ensure(HR, compositeTOP, 'with_credit', 850, 0)
 ov.par.operand = 'over'
 ov.inputConnectors[0].connect(cr)

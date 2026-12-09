@@ -69,7 +69,10 @@ def scene():
         m['hid'], m['scene'], m['name'], m['credit'] = hid, None, '', ''
         if hid:
             h = heroes.load(hid)
-            m['name'], m['credit'] = h.get('name', hid), h.get('credit', '')
+            src = h.get('source') or {}
+            m['name'] = h.get('name', hid)
+            m['credit'] = 'Photo: %s, %s' % (src.get('author', '?'), src.get('licence', '?'))   # on screen (short);
+            m['credit_full'] = h.get('credit', '')                                         # the full line: posts
             path = heroes.portrait_path(h)
             if path:
                 o = portrait.outline(path, crop=h.get('crop'))
