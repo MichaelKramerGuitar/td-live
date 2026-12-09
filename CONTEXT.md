@@ -333,3 +333,6 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   it: type to filter (substring), Up/Down + Enter or click, Esc / click elsewhere closes. Two-option buttons still
   flip. Show keys (Space, R, H, pedal) are ignored while a list is open. Keys via show/picker_keys (Keyboard In
   DAT) + picker_keyexec. Tested from a script (10 charts -> "vo" -> Voyage); not yet seen on screen.
+- "Symbiosis" (Michael): the melody percolates into the portrait. Each note also runs a comet around the
+  silhouette (same colour; register picks where), and the portrait's lines take the colour of any comet passing near
+  them (draw.frag, notes blurred = notes_near). MELODY IN PORTRAIT button: Off / Low / Normal / High / Max (par Seep).

@@ -55,6 +55,9 @@ is the how-to for adding a hero. (Not legal advice: for anything paid or high-pr
   minor-third cohort 4, near 2, far 6; tension turns the hidden dimensions into view).
 - **MORPH (KEY CHANGE)**: On the chord / ½ / 1 / 2 / 4 bars: how long the shape and colour take to blend into the
   new key's.
+- **PORTRAIT EDGES**: Lines or Points.
+- **MELODY IN PORTRAIT**: how much your notes reach the portrait: comets around his silhouette, and his lines
+  taking the colour of comets passing near them.
 - **PHOTO CREDIT**: the photographer and licence, small, bottom right. Keep it on for anything you post (CC BY-SA).
 - More on the heroes COMP's parameters: Response (how much the playing blooms the light), Brightness, Glow,
   Calabi-Yau inner lines, Quality (half / full resolution).
