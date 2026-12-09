@@ -22,8 +22,15 @@ import numpy as np
 MAXP = 2048
 GRID_N, GRID_S, EXTENT = 13, 26, 1.2
 # One shared memory for every copy of this module (the Script TOP and the per-frame link can hold separate copies
-# after a reload): it lives in the galaxy COMP's storage.
-_MEM = op.Visuals.op('galaxy').storage.setdefault('galaxy_mem', {'sig': None, 'plan': None, 'comet': None, 'trail': [], 'local_w': {}, 'names': [], 'cam': None})
+# after a reload). It's a runtime cache, so it lives in a plain in-memory module, NOT in the COMP's storage: storage
+# is pickled into the .toe on save, and after a reload its harmony.Chord objects no longer pickle (save warning).
+def _runtime_mem(key, default):
+    import sys, types
+    m = sys.modules.get('tdlive_runtime') or sys.modules.setdefault('tdlive_runtime', types.ModuleType('tdlive_runtime'))
+    return m.__dict__.setdefault(key, default)
+
+
+_MEM = _runtime_mem('galaxy_mem', {'sig': None, 'plan': None, 'comet': None, 'trail': [], 'local_w': {}, 'names': [], 'cam': None})
 
 
 def onSetupParameters(scriptOp):

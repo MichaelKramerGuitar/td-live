@@ -14,6 +14,13 @@
 P = op('/project1')
 REPORT = {}
 
+# Runtime caches used to live in COMP storage, which is pickled into the .toe; after a reload that failed to save
+# ("Can't pickle <class 'harmony.Chord'>"). They're in memory now: drop the old copies from storage.
+for _path, _key in (('/project1/visuals/galaxy', 'galaxy_mem'), ('/project1/visuals/recitation', 'rec_mem')):
+    _o = op(_path)
+    if _o is not None and _key in _o.storage:
+        _o.unstore(_key)
+
 
 def ensure(parent, optype, name, x=None, y=None):
     o = parent.op(name)

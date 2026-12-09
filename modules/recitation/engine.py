@@ -17,7 +17,9 @@ _MEM = None
 def M():
     global _MEM
     if _MEM is None:
-        _MEM = COMP().storage.setdefault('rec_mem', {})
+        import sys, types                       # runtime state: in memory, not pickled into the .toe (see galaxy/world.py)
+        m = sys.modules.get('tdlive_runtime') or sys.modules.setdefault('tdlive_runtime', types.ModuleType('tdlive_runtime'))
+        _MEM = m.__dict__.setdefault('rec_mem', {})
     return _MEM
 
 
