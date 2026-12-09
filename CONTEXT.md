@@ -320,3 +320,7 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   the galaxy's attractors): home 5, major-third cohort 3, minor-third cohort 4, near 2, far 6 (Voyage visits all
   five: F, Db, D, Eb, E). A chain of surfaces ~0.035 apart along the silhouette, the inner features (ear, eye,
   beard, lapel, hands) a fine line in the key's hue; tension turns the projection angle and tilts them.
+- Heroes mode is in the rig (MODE = Heroes; scripts/build_heroes.py, modules/heroes/, tools/hero_scene.py): HERO,
+  LOOK (Attractors / Calabi-Yau), MORPH (on the chord .. 4 bars; Michael wanted both), PHOTO CREDIT. Energy from the
+  Analysis level (fast up, slow down), tension smoothed, colour = the local key's palette colour, blending with the
+  morph. Fits 16:9 and 9:16. Runs at half resolution by default (~10 ms a frame in numpy).

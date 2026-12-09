@@ -46,3 +46,15 @@ is the how-to for adding a hero. (Not legal advice: for anything paid or high-pr
   is in the file and on the Commons page): worth doing, it's a nice gesture.
 - Credit line: *Portrait after a photo by Tore Sætre (Wikimedia Commons), CC BY-SA 4.0. This visual: CC BY-SA 4.0.*
 - Alternatives: the same concert's 233151 shot; the Commons photo by Brianmcmillen (CC BY-SA 3.0).
+
+## Playing it (TDlive window, MODE = Heroes)
+
+- **HERO**: Auto (the chart's `hero:` or its composer) or a named hero.
+- **LOOK**: Attractors (every outline point carries a flowing stretch of the key role's attractor) or Calabi-Yau
+  (a chain of Hanson cross-sections along the silhouette, n by key role: home 5, major-third cohort 3,
+  minor-third cohort 4, near 2, far 6; tension turns the hidden dimensions into view).
+- **MORPH (KEY CHANGE)**: On the chord / ½ / 1 / 2 / 4 bars: how long the shape and colour take to blend into the
+  new key's.
+- **PHOTO CREDIT**: the photographer and licence, small, bottom right. Keep it on for anything you post (CC BY-SA).
+- More on the heroes COMP's parameters: Response (how much the playing blooms the light), Brightness, Glow,
+  Calabi-Yau inner lines, Quality (half / full resolution).
