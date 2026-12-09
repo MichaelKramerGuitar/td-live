@@ -336,3 +336,10 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - "Symbiosis" (Michael): the melody percolates into the portrait. Each note also runs a comet around the
   silhouette (same colour; register picks where), and the portrait's lines take the colour of any comet passing near
   them (draw.frag, notes blurred = notes_near). MELODY IN PORTRAIT button: Off / Low / Normal / High / Max (par Seep).
+- Crackling in takes (Michael, 16:46): not the computer (CPU ~8 %, GPU ~4 %). Heroes mode costs ~14 ms of the 33 ms
+  frame (~7 ms numpy scene, ~8 ms building + uploading the Script TOP image); with Heroes off TD runs 30 fps at
+  ~14 ms a frame, with it on frames average ~33.8 ms (max ~40), and the take's HAP + mp3 encode pushes it over,
+  so audio arrives in uneven chunks (saw a 2-frame, 2940-sample audio slice). Done: credit text no longer redraws
+  every frame, glow blurs a quarter-size copy, one RGBA8 texture a frame instead of two float ones, portrait
+  uploaded only on change. Not enough on its own. Proper fix: draw Heroes on the GPU (instanced points / lines via
+  a Render TOP, no per-frame Script TOP image).
