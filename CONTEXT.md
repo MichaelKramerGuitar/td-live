@@ -313,3 +313,6 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - tools/hero_light.py: look 1 offline. A de Jong orbit around every outline point; energy widens the orbits (crisp
   line when quiet, filaments when loud); tinted with the key colour (F = beet). Renders go to out/ (ignored).
 - Next: Calabi-Yau look (Hanson n by key relationship), then the TD mode (HERO / LOOK buttons, energy from audio).
+- Fix: saving warned "Can't pickle <class 'harmony.Chord'>" for /project1/visuals/galaxy. The galaxy and recitation
+  runtime caches were in COMP storage (pickled into the .toe); after a module reload the stored Chord objects belonged
+  to the old class. They now live in an in-memory module (`tdlive_runtime`); build_live.py unstores the old keys.
