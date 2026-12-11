@@ -47,6 +47,12 @@ dr.par.vec0valuex.expr = 'parent().par.Brightness'
 dr.par.vec0valuey.expr = 'parent().par.Glow'
 dr.par.vec0valuez.expr = 'parent().par.Glowreach'
 dr.par.vec0valuew.expr = '2.0 / min(op.Config.par.Width, op.Config.par.Height)'
+# draw.frag (shared with the galaxy) reads uLayer: an unassigned uniform is undefined on the GPU, and here it made
+# whole frames come out blank now and then (Michael, 2026-12-11). Notation has one layer: 0.
+if dr.seq.vec.numBlocks < 2:
+    dr.seq.vec.numBlocks = 2
+dr.par.vec1name = 'uLayer'
+dr.par.vec1valuex = 0
 cap = ensure(N, textTOP, 'caption', 200, -150)
 cap.par.outputresolution = 'custom'
 cap.par.resolutionw.expr, cap.par.resolutionh.expr = 'op.Config.par.Width', 'op.Config.par.Height'
