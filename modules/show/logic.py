@@ -71,8 +71,11 @@ def kind():
 
 # ---------------------------------------------------------------- the audio input's health
 # After a take, the ASIO input sometimes stops streaming until audio_in's Active is toggled off and on (Michael,
-# 2026-11-30). So: restart it at every start and after every take, and watch the guitar signal - a live input always
+# 2026-11-30). So: restart it after every take (while idle), and watch the guitar signal - a live input always
 # carries a little noise, a stalled one repeats the same samples - restarting it if it freezes.
+# NOT at the start of a take: the Focusrite needs several seconds to settle after a restart (the click keeps its
+# output running on the same ASIO device), and the first 7-17 s of every take crackled (measured 2026-12-11:
+# ~50-200 clicks/s with the restart, none without).
 _AUDIO = {'last': None, 'same': 0, 'kicked': -1e9, 'note_until': 0.0}
 
 
@@ -116,7 +119,6 @@ def start(k=None):
     if count is None:
         count = max(0, s.par.Countdown.eval())
     s.store('t_go', absTime.seconds + count)           # t_go = downbeat of bar 1
-    kick_audio()                                       # (fresh input for every take/rehearsal, during the count-in)
     if S().par.Mode == 'recitation':                   # a recitation starts from its first syllable
         op.Visuals.op('recitation').op('engine').module.reset()
     s.store('state', 'countdown')

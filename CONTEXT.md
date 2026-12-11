@@ -351,3 +351,8 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
   which notation never assigned (a warning since 2026-11-25); an unassigned uniform is undefined on the GPU, and
   after Heroes added its own uniforms it started landing on garbage. Fix: build_notation.py assigns uLayer = 0.
   Measured after: 67 frames, none blank. No other GLSL TOP has an unassigned uniform.
+- **2026-12-11.** Crackle in the first 7-17 s of every take (Michael). Measured on his two morning takes (~50-200
+  clicks/s at first, fading out) and an A/B of real takes to a scratch folder: restarting the audio input at the
+  count-in (kick_audio, added 2026-11-30 against input stalls) caused it; the Focusrite needs seconds to settle
+  while the click keeps its output open on the same ASIO device. Without the restart: clean. Fix: no restart at the
+  start of a take; still restarted right after each take (idle) and by the watchdog if the input freezes.
