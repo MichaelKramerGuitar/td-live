@@ -346,3 +346,8 @@ process story and a sign-up; short cuts for Reels; Claude can help in the browse
 - Michael: the crackle was only in Record + Heroes, and it cleaned up after the perf changes. Release requested:
   docs/releases/live-09-heroes.md (suggested tag 09-heroes, like his 08-good-life). heroes merges into main
   (fast-forward) after his saved .toe is committed.
+- **2026-12-11.** Notation (three circles) glitched (Michael, up-tempo Eb rhythm changes): whole frames came out
+  blank about one in three, same input every frame. Cause: draw.frag (shared with the galaxy) reads `uLayer`,
+  which notation never assigned (a warning since 2026-11-25); an unassigned uniform is undefined on the GPU, and
+  after Heroes added its own uniforms it started landing on garbage. Fix: build_notation.py assigns uLayer = 0.
+  Measured after: 67 frames, none blank. No other GLSL TOP has an unassigned uniform.
